@@ -24,6 +24,20 @@
 
         .item.resolved .title { text-decoration: line-through; }
 
+        .thumb {
+            flex: 0 0 auto;
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-sm);
+            background-size: cover;
+            background-position: center;
+            background-color: var(--bg-soft);
+            border: 1px solid var(--line);
+            display: block;
+        }
+
+        .item .body { flex: 1 1 auto; min-width: 0; }
+
         .contact {
             margin-top: 5px;
             font-size: 11.5px;
@@ -31,7 +45,8 @@
         }
 
         .submit-card {
-            margin-top: 18px;
+            margin-top: 22px;
+            margin-bottom: 10px;
             padding: 18px 16px;
             border: 1px dashed var(--line);
             border-radius: 16px;
@@ -106,7 +121,8 @@
 
             function renderTabs() {
                 tabsEl.innerHTML = FILTERS.map((f) => {
-                    const n = f === '全部' ? ITEMS.length : ITEMS.filter((i) => i.kind === f).length;
+                    const pool = ITEMS.filter(fresh);
+                    const n = f === '全部' ? pool.length : pool.filter((i) => i.kind === f).length;
                     return `<button class="chip${f === current ? ' active' : ''}" type="button" data-filter="${f}">
                         ${f}<span style="opacity:.6;margin-left:4px">${n}</span>
                     </button>`;
@@ -121,9 +137,30 @@
                 });
             }
 
+            /* 只展示 7 天内的，过期的自动隐藏 */
+            const KEEP_DAYS = 7;
+
+            function daysAgo(str) {
+                if (!str) return 0;
+                const [m, d] = str.split('-').map(Number);
+                const now = new Date();
+                let dt = new Date(now.getFullYear(), m - 1, d);
+                if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
+                return (now - dt) / 86400000;
+            }
+
+            function fresh(item) {
+                return daysAgo(item.date) <= KEEP_DAYS;
+            }
+
             function renderList() {
-                const items = ITEMS.filter((i) => current === '全部' || i.kind === current);
-                countEl.textContent = items.length ? `共 ${items.length} 条` : '';
+                const items = ITEMS
+                    .filter(fresh)
+                    .filter((i) => current === '全部' || i.kind === current);
+
+                countEl.textContent = items.length
+                    ? `共 ${items.length} 条 · 只展示 ${KEEP_DAYS} 天内的`
+                    : `只展示 ${KEEP_DAYS} 天内的记录`;
                 emptyEl.hidden = items.length > 0;
 
                 listEl.innerHTML = items.map((item, idx) => {
@@ -133,6 +170,8 @@
                     return `
                     <li style="--i:${idx}">
                         <div class="item${resolved ? ' resolved' : ''}">
+                            ${i.img ? `<a class="thumb" href="${i.img}" target="_blank" rel="noopener"
+                                style="background-image:url('${i.img}')" aria-label="查看图片"></a>` : ''}
                             <span class="tag ${tagCls}">${i.kind}</span>
                             <span class="body">
                                 <span class="title">${i.title}</span>
@@ -163,7 +202,7 @@
         <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
         <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
         <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="lost.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M12 12v9M4 7.5 12 12l8-4.5"/></svg>失物</a>
+        <a href="lost.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
     
         <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
