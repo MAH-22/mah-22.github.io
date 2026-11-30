@@ -109,6 +109,21 @@
             color: var(--muted);
         }
 
+        .wx-line {
+            margin-top: 6px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        @media (max-width: 1199px) {
+            .wx-head, .wx-days, .wx-tip { display: none; }
+        }
+
+        @media (min-width: 1200px) {
+            .wx-line { display: none; }
+        }
+
         .wx-compare {
             font-size: 11.5px;
             color: var(--accent);
@@ -566,7 +581,14 @@
         @media (prefers-reduced-motion: reduce) {
             .cd-label i { animation: none; }
         }
-    </style>
+    
+        /* 手机上天气只留一句话（放在最后，压过后面的组件样式） */
+        @media (max-width: 1199px) {
+            .countdown .wx-head,
+            .countdown .wx-days,
+            .countdown .wx-tip { display: none; }
+        }
+</style>
     <script src="page-nav.js"></script>
 </head>
 
@@ -640,6 +662,7 @@
                     <span class="wx-title">未来 3 天 · 体感温度</span>
                     <span class="wx-compare" id="wxCompare"></span>
                 </div>
+                <p class="wx-line" id="wxLine"></p>
                 <div class="wx-days" id="wxDays"></div>
                 <div class="wx-tip" id="wxTip"></div>
             </div>
@@ -942,16 +965,24 @@
                 }).join('');
 
                 // 和昨天比
+                let cmp = '';
                 if (yest) {
                     const diff = Math.round(days[0].max - yest.max);
-                    $('wxCompare').textContent = diff === 0 ? '和昨天差不多'
-                        : `比昨天${diff > 0 ? '高' : '低'} ${Math.abs(diff)}°`;
+                    cmp = diff === 0 ? '和昨天差不多' : `比昨天${diff > 0 ? '高' : '低'} ${Math.abs(diff)}°`;
+                    $('wxCompare').textContent = cmp;
                 }
 
                 const tips = [];
                 days.forEach((d) => wxAdvice(d).forEach((t) => { if (tips.indexOf(t) < 0) tips.push(t); }));
                 if (!tips.length) tips.push('天气平稳，正常出行');
                 $('wxTip').innerHTML = tips.map((t) => `<em>${t}</em>`).join('<span class="dot">·</span>');
+
+                /* 手机上一句话就够，三天的图留在大屏 */
+                const t0 = days[0];
+                const k0 = wxKind(t0.code);
+                $('wxLine').innerHTML = `今天 ${k0.t} ${Math.round(t0.max)}°/${Math.round(t0.min)}°` +
+                    (cmp ? ` · ${cmp}` : '') +
+                    (tips.length && tips[0] !== '天气平稳，正常出行' ? ` · ${tips[0]}` : '');
 
                 // 返校那天正好在预报里，就把当天的天气挂到返校时间上
                 if (cfg.returnAt) {
