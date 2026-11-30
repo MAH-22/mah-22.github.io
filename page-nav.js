@@ -6,6 +6,14 @@
     var ORDER = ['index.html', 'timetable.html', 'materials.html', 'lost.html', 'search.html'];
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- 主题：尽早套用，避免闪烁 ---------- */
+    (function () {
+        try {
+            var t = localStorage.getItem('theme');
+            if (t && t !== 'default') root.setAttribute('data-theme', t);
+        } catch (e) { }
+    })();
+
     function currentFile() {
         var f = location.pathname.split('/').pop();
         return f || 'index.html';
