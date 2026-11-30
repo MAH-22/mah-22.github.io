@@ -209,10 +209,9 @@
             list-style: none;
             max-height: 0;
             overflow: hidden;
-            transition: max-height .3s cubic-bezier(.5, 0, .25, 1);
+            will-change: max-height;
+            transition: max-height .26s cubic-bezier(.33, 1, .68, 1);
         }
-
-        .rumor-list.open { max-height: 460px; }
 
         .rumor {
             display: flex;
@@ -525,9 +524,20 @@
                     </li>`).join('') +
                     '<li class="rumor-note">以上均未经证实，仅供参考</li>';
 
+                let open = false;
                 btn.addEventListener('click', () => {
-                    const open = list.classList.toggle('open');
+                    open = !open;
                     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+                    if (open) {
+                        list.style.maxHeight = list.scrollHeight + 'px';
+                    } else {
+                        // 先固定当前高度再加 0，收起才有过渡
+                        list.style.maxHeight = list.scrollHeight + 'px';
+                        requestAnimationFrame(() => {
+                            list.style.maxHeight = '0px';
+                        });
+                    }
                 });
             }
         } else {
