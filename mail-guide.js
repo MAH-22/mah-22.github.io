@@ -21,21 +21,20 @@
 
     var STEPS = [
         {
-            title: '点「准备完毕」',
-            desc: '收件人、主题和正文会自动填好。',
+            title: '先看一下会发生什么',
+            desc: '点完「打开邮箱」，手机会问用什么打开。下面 5 步按顺序演示，照着点就行。',
             html:
-                '<div class="mg-phone"><div class="mg-card">' +
-                '<b>用邮箱投稿</b>' +
-                '<p>手机上会打开你装过的邮件 App，正文已经帮你写好。</p>' +
-                '<div class="mg-addr">' + MAIL + '</div>' +
-                '<div class="mg-actions">' +
-                '<span class="mg-btn ghost">再想想</span>' +
-                '<span class="mg-btn solid mg-target">准备完毕' + TAP + '</span>' +
-                '</div></div></div>'
+                '<div class="mg-phone"><div class="mg-flow">' +
+                '<span class="mg-flow-item">本站 · 准备完毕</span>' +
+                '<span class="mg-flow-arrow">↓</span>' +
+                '<span class="mg-flow-item hot">系统「打开方式」</span>' +
+                '<span class="mg-flow-arrow">↓</span>' +
+                '<span class="mg-flow-item">QQ 邮箱 · 写信</span>' +
+                '</div></div>'
         },
         {
-            title: '选「QQ 邮箱」',
-            desc: '系统会问用什么打开，选第一个「通过邮件发送」。',
+            title: '系统问用什么打开',
+            desc: '在弹出来的列表里选第一个「QQ 邮箱 · 通过邮件发送」。',
             html:
                 '<div class="mg-phone"><div class="mg-sheet">' +
                 '<div class="mg-sheet-title">打开方式</div>' +
@@ -47,8 +46,8 @@
                 '</div></div></div>'
         },
         {
-            title: '没装就先下一个',
-            desc: '应用商店搜「QQ 邮箱」，装上再回来点一次。已经装了可以跳过。',
+            title: '没装就先下载',
+            desc: '列表里没有 QQ 邮箱，就是还没装。去应用商店搜「QQ 邮箱」装一个，再回来点一次。',
             html:
                 '<div class="mg-phone"><div class="mg-store">' +
                 '<div class="mg-store-head">应用商店</div>' +
@@ -60,8 +59,21 @@
                 '</div></div></div>'
         },
         {
+            title: '第一次打开要添加账号',
+            desc: 'QQ 邮箱会先停在这个页面，选第一项「QQ 邮箱」。',
+            html:
+                '<div class="mg-phone"><div class="mg-addacct">' +
+                '<div class="mg-addacct-head">添加账号<em>请选择要添加的邮箱</em></div>' +
+                '<div class="mg-acct-list">' +
+                '<div class="mg-acct hot mg-target"><i>QQ</i><span>QQ 邮箱<em>mail.qq.com</em></span>' + TAP + '</div>' +
+                '<div class="mg-acct"><i>163</i><span>163 邮箱</span></div>' +
+                '<div class="mg-acct"><i>G</i><span>Gmail</span></div>' +
+                '<div class="mg-acct"><i>+</i><span>其他邮箱</span></div>' +
+                '</div></div></div>'
+        },
+        {
             title: '用 QQ 登录',
-            desc: '打开 QQ 邮箱后，点右下角「QQ 登录」，用你的 QQ 号登进去。',
+            desc: '选完账号会到登录页，点「QQ 登录」，用 QQ 号登进去就行。',
             html:
                 '<div class="mg-phone"><div class="mg-login">' +
                 '<div class="mg-login-logo">' + I.mail + '</div>' +
@@ -74,7 +86,7 @@
         },
         {
             title: '检查并发送',
-            desc: '内容已经填好，看完点右上角「发送」就投过来了。',
+            desc: '收件人、主题、正文都填好了，看完点右上角「发送」就投过来了。',
             html:
                 '<div class="mg-phone"><div class="mg-compose">' +
                 '<div class="mg-comp-head"><span>取消</span><b>写邮件</b>' +
