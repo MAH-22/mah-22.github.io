@@ -256,6 +256,7 @@
     }
     body[data-page="search"] #results .item { margin-bottom: 0; }
     body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 18px; }
+    body[data-page="search"] #results > .empty { grid-column: 1 / -1; font-size: 24px; padding: 60px 20px; }
     body[data-page="search"] .tips { font-size: 17px; }
 
     /* ---------- 关于 ---------- */
@@ -270,14 +271,78 @@
     body[data-page="about"] .theme-row button { font-size: 20px; padding: 16px; }
 
     /* ---------- 发邮件引导 ---------- */
-    .mg-panel { width: min(720px, calc(100% - 40px)); }
-    .mg-caption { font-size: 22px; }
-    .mg-caption small { font-size: 17px; }
-    .mg-head b { font-size: 24px; }
-    .mg-foot .btn { font-size: 22px; padding: 18px; }
-    .mg-hint { font-size: 16px; }
-    .mg-phone { padding: 24px 22px 26px; }
-    .mg-card b, .mg-sheet-title, .mg-comp-head b { font-size: 16px; }
-    .mg-card p, .mg-addr, .mg-btn, .mg-field, .mg-body { font-size: 15px; }
-    .mg-app b, .mg-app span, .mg-acct, .mg-store-name { font-size: 14px; }
+    .mg-panel { width: min(1080px, calc(100% - 80px)); }
+    .mg-mask {
+        background: rgba(8, 10, 14, .5);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .mg-head b { font-size: 30px; }
+    .mg-head { padding: 0 30px 10px; }
+    .mg-close { font-size: 30px; }
+    .mg-progress { padding: 0 30px 18px; gap: 8px; }
+    .mg-progress i { height: 5px; border-radius: 3px; }
+    .mg-stage { padding: 8px 30px 20px; min-height: 0; }
+    .mg-caption { font-size: 26px; line-height: 1.6; min-height: 0; margin-bottom: 20px; }
+    .mg-caption small { font-size: 20px; margin-top: 8px; }
+    .mg-phone { padding: 34px 30px 36px; border-radius: 22px; }
+    .mg-flow { gap: 14px; }
+    .mg-flow-item { font-size: 22px; padding: 18px 34px; min-width: 300px; border-radius: 14px; }
+    .mg-flow-arrow { font-size: 20px; }
+    .mg-card { padding: 24px; border-radius: 18px; }
+    .mg-card b { font-size: 22px; }
+    .mg-card p { font-size: 17px; line-height: 1.7; margin-top: 8px; }
+    .mg-addr { font-size: 16px; padding: 12px 14px; border-radius: 10px; margin-top: 14px; }
+    .mg-actions { gap: 12px; margin-top: 18px; }
+    .mg-btn { font-size: 19px; padding: 15px 10px; border-radius: 12px; }
+    .mg-sheet { padding: 22px; border-radius: 20px; }
+    .mg-sheet-title { font-size: 18px; margin-bottom: 18px; }
+    .mg-apps { gap: 18px; }
+    .mg-app { font-size: 15px; gap: 8px; }
+    .mg-app i { width: 66px; height: 66px; border-radius: 16px; }
+    .mg-app i .mg-ico { width: 32px; height: 32px; }
+    .mg-app b { font-size: 15px; }
+    .mg-store { padding: 22px; border-radius: 20px; }
+    .mg-store-head { font-size: 16px; margin-bottom: 16px; }
+    .mg-search { font-size: 18px; padding: 14px 16px; border-radius: 12px; gap: 10px; }
+    .mg-search .mg-ico { width: 22px; height: 22px; }
+    .mg-store-app { margin-top: 20px; gap: 16px; }
+    .mg-appicon { width: 68px; height: 68px; border-radius: 16px; }
+    .mg-appicon .mg-ico { width: 32px; height: 32px; }
+    .mg-store-name { font-size: 20px; }
+    .mg-store-name em { font-size: 15px; }
+    .mg-get { font-size: 18px; padding: 10px 26px; }
+    .mg-addacct { padding: 24px 20px 16px; border-radius: 20px; }
+    .mg-addacct-head { font-size: 21px; }
+    .mg-addacct-head em { font-size: 16px; margin-top: 6px; }
+    .mg-acct-list { margin-top: 16px; }
+    .mg-acct { font-size: 20px; padding: 14px 12px; gap: 16px; }
+    .mg-acct i { width: 48px; height: 48px; font-size: 15px; border-radius: 12px; }
+    .mg-acct em { font-size: 15px; }
+    .mg-login { padding: 30px 24px 26px; border-radius: 20px; }
+    .mg-login-logo { width: 74px; height: 74px; border-radius: 18px; }
+    .mg-login-logo .mg-ico { width: 38px; height: 38px; }
+    .mg-login-title { font-size: 22px; }
+    .mg-login-sub { font-size: 16px; margin-top: 4px; }
+    .mg-login-row { margin-top: 26px; gap: 40px; }
+    .mg-login-btn { font-size: 16px; gap: 10px; }
+    .mg-login-btn i { width: 66px; height: 66px; }
+    .mg-login-btn i .mg-ico { width: 30px; height: 30px; }
+    .mg-compose { border-radius: 20px; }
+    .mg-comp-head { padding: 18px 22px; font-size: 17px; }
+    .mg-comp-head b { font-size: 20px; }
+    .mg-field { padding: 16px 22px; font-size: 17px; }
+    .mg-field label { flex: 0 0 64px; }
+    .mg-body { padding: 18px 22px 24px; font-size: 17px; min-height: 120px; }
+    .mg-foot { padding: 8px 30px 4px; gap: 14px; }
+    .mg-foot .btn { font-size: 22px; padding: 20px; border-radius: 12px; }
+    .mg-hint { font-size: 18px; margin-top: 14px; }
+
+    /* ---------- 404 ---------- */
+    body[data-page="404"] .lost-page { min-height: 70vh; gap: 10px; }
+    body[data-page="404"] .code { font-size: 220px; }
+    body[data-page="404"] .lost-page h1 { font-size: 56px; margin-top: 16px; }
+    body[data-page="404"] .lost-page p { font-size: 24px; line-height: 1.9; margin-top: 10px; }
+    body[data-page="404"] .actions { gap: 16px; margin-top: 36px; }
+    body[data-page="404"] .btn { font-size: 22px; padding: 20px 42px; }
 }
