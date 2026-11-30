@@ -1,0 +1,283 @@
+/* ============================================================
+   大屏适配：希沃一体机 / 教室大屏（≥1200px）
+   只覆盖，不改手机端任何东西。
+   ============================================================ */
+
+@media (min-width: 1200px) {
+
+    :root {
+        --page-x: 40px;
+        --max-w: 1440px;
+        --sp-1: 8px;
+        --sp-2: 14px;
+        --sp-3: 20px;
+        --sp-4: 28px;
+        --sp-5: 36px;
+
+        --radius: 18px;
+        --radius-lg: 24px;
+        --radius-xl: 28px;
+
+        --fs-hero: 96px;
+        --fs-h1: 60px;
+        --fs-h2: 20px;
+        --fs-title: 26px;
+        --fs-body: 22px;
+        --fs-meta: 18px;
+        --fs-tiny: 16px;
+        --lh-body: 1.75;
+
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px rgba(0, 0, 0, .05);
+        --deco-image: none;
+    }
+
+    /* 页面内联样式可能写死了窄容器，这里按大屏断点压回去 */
+    body[data-page] .wrap { max-width: var(--max-w); }
+
+    body { font-size: var(--fs-body); }
+
+    /* 顶栏 */
+    header { padding: max(26px, env(safe-area-inset-top)) 0 22px; }
+    .mark { width: 46px; height: 46px; font-size: 20px; border-radius: 12px; }
+    .brand b { font-size: 24px; }
+    .brand span { font-size: 15px; }
+    .back { font-size: 20px; }
+
+    .page-title { margin: 16px 0 6px; }
+    .page-title h1 { font-size: var(--fs-h1); }
+    .page-title p { font-size: 22px; margin-top: 8px; }
+
+    /* 卡片 */
+    .card { padding: 28px; border-radius: var(--radius-lg); }
+    .sec-head h2 { font-size: var(--fs-h2); }
+    .sec-head .hint { font-size: var(--fs-meta); }
+
+    /* 标签 / 胶囊：触控目标抬高 */
+    .tag { font-size: 17px; padding: 6px 12px; border-radius: 8px; }
+    .chip { font-size: 20px; padding: 12px 22px; min-height: 56px; display: inline-flex; align-items: center; }
+
+    /* 列表行 */
+    .item { padding: 22px 26px; gap: 18px; margin-bottom: 14px; }
+    .item .title { font-size: var(--fs-title); line-height: 1.4; }
+    .item .meta { font-size: var(--fs-meta); gap: 14px; margin-top: 6px; }
+    .item .contact { font-size: var(--fs-meta); }
+
+    /* 底部导航：抬高、放大 */
+    body { padding-bottom: 170px; }
+
+    /* 底部导航：浮动胶囊 */
+    .tabbar {
+        left: 50%;
+        right: auto;
+        bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
+        transform: translateX(-50%);
+        width: auto;
+        gap: 6px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--card);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: 0 14px 44px rgba(16, 18, 22, .12);
+    }
+
+    .tabbar a {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 148px;
+        padding: 16px 26px;
+        border-radius: var(--radius-pill);
+        font-size: 18px;
+        line-height: 1;
+        transition: background .2s, color .2s;
+    }
+
+    .tabbar svg {
+        width: 26px;
+        height: 26px;
+        margin: 0;
+    }
+
+    .tabbar a.active {
+        background: var(--ink);
+        color: var(--bg);
+    }
+
+    footer { font-size: 17px; margin-top: 48px; padding-top: 28px; }
+    .foot-link { font-size: 18px; }
+
+    /* 页面切换：大屏上关掉模糊，只淡入 */
+    html.page-exit .wrap,
+    html.page-enter .wrap { animation: none; }
+    html.page-enter .wrap { animation: board-fade .25s ease-out both; }
+
+    @keyframes board-fade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* 内容入场不做过多的错峰，一屏条目多时容易拖 */
+    .stagger > * { animation-delay: calc(var(--i, 0) * 12ms); }
+
+    /* ---------- 首页：三栏 dashboard ---------- */
+    body[data-page="index"] .wrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 32px;
+        align-items: start;
+    }
+
+    body[data-page="index"] header,
+    body[data-page="index"] .searchbar,
+    body[data-page="index"] footer {
+        grid-column: 1 / -1;
+    }
+
+    /* 教室里够不到屏幕顶端，搜索条收起来，搜索走底部导航 */
+    body[data-page="index"] .searchbar { display: none; }
+
+    body[data-page="index"] .countdown {
+        grid-column: 1 / 2;
+        margin-bottom: 0;
+        padding: 34px 32px 30px;
+        border-radius: var(--radius-xl);
+        position: sticky;
+        top: 24px;
+    }
+
+    body[data-page="index"] .cd-label { font-size: 20px; }
+    body[data-page="index"] .cd-nums .big { font-size: 150px; }
+    body[data-page="index"] .cd-nums .unit { font-size: 28px; padding-bottom: 16px; margin-right: 18px; }
+    body[data-page="index"] .cd-sub { font-size: 18px; margin-top: 16px; }
+    body[data-page="index"] .cd-pending { font-size: 54px; }
+
+    body[data-page="index"] .chips { gap: 10px; }
+    body[data-page="index"] .chips .chip { font-size: 18px; padding: 9px 18px; min-height: 44px; }
+
+    body[data-page="index"] section { margin-top: 0; margin-bottom: 26px; }
+    body[data-page="index"] header { grid-row: 1; }
+    body[data-page="index"] .countdown { grid-row: 2; }
+    body[data-page="index"] section:nth-of-type(1) { grid-column: 2 / 3; grid-row: 2; }
+    body[data-page="index"] section:nth-of-type(2) { grid-column: 2 / 3; grid-row: 3; }
+    body[data-page="index"] section:nth-of-type(3) { grid-column: 1 / 2; grid-row: 3; }
+
+    body[data-page="index"] .row { padding: 20px 24px; border-radius: 16px; }
+    body[data-page="index"] .row .txt { font-size: 22px; }
+    body[data-page="index"] .row .txt small { font-size: 17px; }
+    body[data-page="index"] .row .end { font-size: 17px; }
+    body[data-page="index"] .row .tag { font-size: 16px; padding: 5px 10px; }
+
+    body[data-page="index"] #newsList .row:last-child { margin-bottom: 0; }
+
+    body[data-page="index"] .grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    body[data-page="index"] .tile { padding: 26px 8px 22px; font-size: 20px; }
+    body[data-page="index"] .tile svg { width: 34px; height: 34px; margin-bottom: 12px; }
+
+
+    /* ---------- 通用小字补偿 ---------- */
+    .empty { font-size: 22px; line-height: 1.8; }
+    .count, #count, .filter-note { font-size: 17px; }
+    .copyright, .note, .tips { font-size: 16px; line-height: 1.8; }
+
+    /* ---------- 通知 ---------- */
+    body[data-page="notices"] #list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    body[data-page="notices"] .notice { margin-bottom: 0; }
+    body[data-page="notices"] .notice-head { padding: 22px 24px; gap: 16px; }
+    body[data-page="notices"] .notice-head .title { font-size: 24px; line-height: 1.45; }
+    body[data-page="notices"] .notice-head .meta { font-size: 16px; margin-top: 8px; gap: 12px; }
+    body[data-page="notices"] .notice-head .chev { width: 24px; height: 24px; }
+    body[data-page="notices"] .notice-body p { font-size: 19px; line-height: 1.9; padding: 0 24px 20px; }
+    body[data-page="notices"] .notice-link { font-size: 18px; margin: 0 24px 20px; }
+    body[data-page="notices"] .updated { font-size: 17px; }
+
+    /* ---------- 课表：一屏尽量放下 11 节 ---------- */
+    body[data-page="timetable"] header { padding: 14px 0 8px; }
+    body[data-page="timetable"] .page-title { margin: 2px 0 0; }
+    body[data-page="timetable"] .page-title h1 { font-size: 40px; }
+    body[data-page="timetable"] .page-title p { display: none; }
+    body[data-page="timetable"] section { margin-top: 12px; }
+    body[data-page="timetable"] .picker { gap: 10px; margin-top: 12px; }
+    body[data-page="timetable"] .cls-btn { font-size: 21px; padding: 13px 20px; border-radius: 12px; }
+    body[data-page="timetable"] .table-scroll { margin: 0; padding: 0; overflow: visible; }
+    body[data-page="timetable"] table { min-width: 0; width: 100%; font-size: 22px; }
+    body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 13px 10px; }
+    body[data-page="timetable"] th { font-size: 19px; }
+    body[data-page="timetable"] th:first-child, body[data-page="timetable"] td:first-child { font-size: 19px; }
+    body[data-page="timetable"] .split span { font-size: 18px; padding: 3px 8px; }
+    body[data-page="timetable"] .legend { font-size: 16px; line-height: 1.9; }
+    body[data-page="timetable"] .empty { font-size: 22px; padding: 60px 24px; }
+
+    /* 班级选择面板 */
+    .sheet-panel { max-width: 720px; }
+    .sheet-list button { font-size: 22px; padding: 20px 18px; }
+    .sheet-head { font-size: 18px; padding: 16px 24px 12px; }
+    .sheet-head b { font-size: 22px; }
+
+    /* ---------- 资料 / 失物 ---------- */
+    body[data-page="materials"] #list,
+    body[data-page="lost"] #list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    body[data-page="materials"] #list > li,
+    body[data-page="lost"] #list > li { margin-bottom: 0; }
+
+    body[data-page="materials"] #list .item,
+    body[data-page="lost"] #list .item { height: 100%; }
+
+    body[data-page="materials"] .filter-bar { gap: 10px; }
+    body[data-page="lost"] #tabs { gap: 10px; }
+    body[data-page="lost"] .thumb { width: 84px; height: 84px; border-radius: 12px; }
+    body[data-page="lost"] .submit-card { padding: 32px 28px; }
+    body[data-page="lost"] .submit-card p { font-size: 20px; }
+
+    /* ---------- 搜索 ---------- */
+    body[data-page="search"] .search-box { margin-top: 24px; padding: 20px 24px; }
+    body[data-page="search"] .search-box input { font-size: 24px; }
+    body[data-page="search"] .search-box svg { width: 26px; height: 26px; }
+    body[data-page="search"] .hints button { font-size: 19px; padding: 12px 22px; min-height: 56px; }
+    body[data-page="search"] .clear { width: 34px; height: 34px; font-size: 20px; }
+    body[data-page="search"] #results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+    body[data-page="search"] #results .item { margin-bottom: 0; }
+    body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 18px; }
+    body[data-page="search"] .tips { font-size: 17px; }
+
+    /* ---------- 关于 ---------- */
+    body[data-page="about"] section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    body[data-page="about"] .card + .card { margin-top: 0; }
+    body[data-page="about"] .mail { font-size: 19px; padding: 14px 20px; }
+    body[data-page="about"] .credit { font-size: 19px; padding: 26px; }
+    body[data-page="about"] .theme-row button { font-size: 20px; padding: 16px; }
+
+    /* ---------- 发邮件引导 ---------- */
+    .mg-panel { width: min(720px, calc(100% - 40px)); }
+    .mg-caption { font-size: 22px; }
+    .mg-caption small { font-size: 17px; }
+    .mg-head b { font-size: 24px; }
+    .mg-foot .btn { font-size: 22px; padding: 18px; }
+    .mg-hint { font-size: 16px; }
+    .mg-phone { padding: 24px 22px 26px; }
+    .mg-card b, .mg-sheet-title, .mg-comp-head b { font-size: 16px; }
+    .mg-card p, .mg-addr, .mg-btn, .mg-field, .mg-body { font-size: 15px; }
+    .mg-app b, .mg-app span, .mg-acct, .mg-store-name { font-size: 14px; }
+}
