@@ -1085,7 +1085,13 @@
 
             [ { id: 'g1' }, { id: 'g2' } ].forEach(renderGradeHoliday);
 
-            const freshNews = notices.news.filter((n) => daysAgo(n.date) <= KEEP_DAYS).slice(0, 3);
+            /* 作废和过期的都不进首页，避免旧安排被当成当前安排 */
+            const isDead = (n) => n.status === 'revoked' ||
+                (n.until && new Date(n.until + 'T23:59:59+08:00').getTime() < Date.now());
+
+            const freshNews = notices.news
+                .filter((n) => !isDead(n) && daysAgo(n.date) <= KEEP_DAYS)
+                .slice(0, 3);
             const newsEl = $('newsList');
 
             if (!freshNews.length) {

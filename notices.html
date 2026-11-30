@@ -45,12 +45,16 @@
         }
 
         .notice-head .meta {
-            margin-top: 4px;
+            margin-top: 6px;
             font-size: 11.5px;
             color: var(--muted);
             display: flex;
-            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 8px;
         }
+
+        .notice-head .meta > span { white-space: nowrap; }
 
         .notice-head .chev {
             flex: 0 0 auto;
@@ -87,6 +91,60 @@
             text-decoration: none;
             border-bottom: 1px solid var(--accent-soft);
             padding-bottom: 1px;
+        }
+
+        /* 来源等级 */
+        .tag.lv { border: 1px solid transparent; }
+        .tag.lv-0 { background: var(--bg-soft); color: var(--muted); }
+        .tag.lv-1 { background: var(--accent-soft); color: var(--accent); }
+        .tag.lv-2 { background: var(--warn-soft); color: var(--warn); }
+        .tag.lv-3 { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+
+        .meta .upd { color: var(--accent); }
+        .ver { font-size: 10.5px; color: var(--muted); }
+
+        .pill {
+            font-size: 10.5px;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            letter-spacing: .04em;
+        }
+
+        .pill.worn { background: var(--bg-soft); color: var(--muted); }
+        .pill.rev { background: var(--warn-soft); color: var(--warn); }
+
+        .notice.worn .title,
+        .notice.worn .tag { opacity: .62; }
+
+        .notice.rev .title { text-decoration: line-through; opacity: .6; }
+
+        .chg {
+            margin: 0 15px 14px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-soft);
+        }
+
+        .chg b {
+            display: block;
+            font-size: 11px;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .chg ul { list-style: none; }
+
+        .chg li {
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--ink-soft);
+        }
+
+        .chg li span {
+            color: var(--muted);
+            margin-right: 8px;
+            font-variant-numeric: tabular-nums;
         }
 
         .group-head {
@@ -146,6 +204,33 @@
     </nav>
 
     <script>
+        /* ---------- 信息状态：来源等级、过期、作废、版本 ---------- */
+        const LEVEL_TEXT = { 0: '本站', 1: '官方', 2: '老师', 3: '投稿' };
+
+        function levelOf(n) {
+            if (n.level) return n.level;
+            const s = (n.source || '') + (n.tag || '');
+            if (/本站/.test(s)) return 0;
+            if (/墙墙|投稿|学生|同学/.test(s)) return 3;
+            if (/老师|班主任/.test(s)) return 2;
+            return 1;
+        }
+
+        function expired(n) {
+            if (!n.until) return false;
+            return new Date(n.until + 'T23:59:59+08:00').getTime() < Date.now();
+        }
+
+        function revoked(n) { return n.status === 'revoked'; }
+
+        function versionOf(n) { return 1 + ((n.changes || []).length); }
+
+        function stateRank(n) {
+            if (revoked(n)) return 2;
+            if (expired(n)) return 1;
+            return 0;
+        }
+
         const listEl = document.getElementById('list');
         const emptyEl = document.getElementById('empty');
         const updatedEl = document.getElementById('updated');
@@ -168,20 +253,37 @@
                     return (now - dt) / 86400000;
                 }
 
-                const fresh = items.filter((n) => daysAgo(n.date) <= 7);
-                const older = items.filter((n) => daysAgo(n.date) > 7);
+                /* 有效的排前面，失效的沉底；同组内按日期倒序 */
+                const sorted = items.slice().sort((a, b) =>
+                    stateRank(a) - stateRank(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+                const fresh = sorted.filter((n) => daysAgo(n.date) <= 7);
+                const older = sorted.filter((n) => daysAgo(n.date) > 7);
+
+                function metaOf(n) {
+                    const lv = levelOf(n);
+                    const out = [
+                        `<span class="tag mute">${n.grade || '全校'}</span>`,
+                        `<span class="tag lv lv-${lv}">${LEVEL_TEXT[lv]}</span>`,
+                        `<span>${n.source}</span>`,
+                        `<span${n.updated && n.updated !== n.date ? ' class="upd"' : ''}>` +
+                            `${n.updated && n.updated !== n.date ? '更新 ' + n.updated : n.date}</span>`
+                    ];
+                    if (versionOf(n) > 1) out.push(`<span class="ver">v${versionOf(n)}</span>`);
+                    if (revoked(n)) out.push('<span class="pill rev">已作废</span>');
+                    else if (expired(n)) out.push('<span class="pill worn">已过期</span>');
+                    return out.join('');
+                }
 
                 function cards(list, offset) {
                     return list.map((n, i) => `
-                    <div class="notice" data-id="${n.id}" style="--i:${i + offset}">
+                    <div class="notice${expired(n) ? ' worn' : ''}${revoked(n) ? ' rev' : ''}"
+                        data-id="${n.id}" style="--i:${i + offset}">
                         <button class="notice-head" type="button" aria-expanded="false">
                             <span class="tag">${n.tag}</span>
                             <span class="body">
                                 <span class="title">${n.title}</span>
-                                <span class="meta">
-                                    <span class="tag mute">${n.grade || '全校'}</span>
-                                    <span>${n.source}</span><span>${n.date}</span>
-                                </span>
+                                <span class="meta">${metaOf(n)}</span>
                             </span>
                             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -191,6 +293,10 @@
                         <div class="notice-body">
                             <p>${n.summary || '暂无摘要'}</p>
                             ${n.link ? `<a class="notice-link" href="${n.link}" target="_blank" rel="noopener">查看直播 / 原文 ↗</a>` : ''}
+                            ${(n.changes && n.changes.length) ? `<div class="chg">
+                                <b>变更记录</b>
+                                <ul>${n.changes.map((c) => `<li><span>${c.date}</span>${c.text}</li>`).join('')}</ul>
+                            </div>` : ''}
                         </div>
                     </div>`).join('');
                 }

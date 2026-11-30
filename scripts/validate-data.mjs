@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/**
+ * 数据校验：把 README 里的整理规则变成能自动跑的检查。
+ * 用法：node scripts/validate-data.mjs
+ * 有 error 时退出码 1，GitHub Actions 会拦下。
+ */
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const errors = [];
+const warns = [];
+
+const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+const err = (msg) => errors.push(msg);
+const warn = (msg) => warns.push(msg);
+
+const MM_DD = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const YMD = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const ISO_CN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?\+08:00$/;
+const PHONE = /\b1[3-9]\d{9}\b/;
+const IDCARD = /\b\d{17}[\dXx]\b/;
+
+const TAGS = ['校方', '教务', '德育', '校园', '校庆', '站点', '放假', '返校', '调课', '考试', '截止', '活动', '上线'];
+const GRADES = ['全校', '高三', '高二', '高一', '高一高二'];
+const LEVELS = [0, 1, 2, 3]; // 0 本站 / 1 官方 / 2 老师 / 3 投稿
+
+/** 所有文本字段都不能出现手机号、身份证号 */
+function privacyCheck(label, obj) {
+  const walk = (v, path) => {
+    if (typeof v === 'string') {
+      if (PHONE.test(v)) err(`${label}${path} 出现手机号，联系方式只写班级或姓名`);
+      if (IDCARD.test(v)) err(`${label}${path} 出现身份证号`);
+    } else if (Array.isArray(v)) {
+      v.forEach((x, i) => walk(x, `${path}[${i}]`));
+    } else if (v && typeof v === 'object') {
+      Object.entries(v).forEach(([k, x]) => walk(x, `${path}.${k}`));
+    }
+  };
+  walk(obj, '');
+}
+
+/* ---------------- site.json ---------------- */
+try {
+  const site = read('data/site.json');
+  const h = site.holiday || {};
+  for (const k of ['start', 'return', 'termStart']) {
+    if (h[k] && !ISO_CN.test(h[k])) err(`site.holiday.${k} 需要是 2026-11-30T10:45:00+08:00 这种格式`);
+  }
+  (site.grades || []).forEach((g, i) => {
+    if (g.holiday && g.holiday.start && !YMD.test(g.holiday.start)) {
+      err(`site.grades[${i}].holiday.start 需要 YYYY-MM-DD`);
+    }
+  });
+  if (!site.contact?.mail) err('site.contact.mail 不能为空');
+} catch (e) {
+  err(`data/site.json 解析失败：${e.message}`);
+}
+
+/* ---------------- notices.json ---------------- */
+try {
+  const d = read('data/notices.json');
+  const ids = new Set();
+
+  (d.news || []).forEach((n, i) => {
+    const at = `notices.news[${i}]${n.id ? `(${n.id})` : ''}`;
+    if (!n.id) err(`${at} 缺少 id`);
+    else if (ids.has(n.id)) err(`${at} id 重复`);
+    else ids.add(n.id);
+
+    if (!n.title) err(`${at} 缺少 title`);
+    if (!n.source) err(`${at} 缺少 source`);
+    if (!n.summary) err(`${at} 缺少 summary`);
+
+    if (!MM_DD.test(n.date || '')) err(`${at}.date 需要 MM-DD，现在是「${n.date}」`);
+    if (n.updated && !MM_DD.test(n.updated)) err(`${at}.updated 需要 MM-DD`);
+    if (n.until && !YMD.test(n.until)) err(`${at}.until 需要 YYYY-MM-DD`);
+
+    if (TAGS.indexOf(n.tag) < 0) err(`${at}.tag「${n.tag}」不在词表里（见 README 标签词表）`);
+    if (n.grade && GRADES.indexOf(n.grade) < 0) err(`${at}.grade「${n.grade}」不在 ${GRADES.join('/')} 里`);
+    if (n.level !== undefined && LEVELS.indexOf(n.level) < 0) err(`${at}.level 只能是 0-3`);
+    if (n.status && ['active', 'revoked'].indexOf(n.status) < 0) err(`${at}.status 只能是 active 或 revoked`);
+
+    if (n.changes) {
+      if (!Array.isArray(n.changes)) err(`${at}.changes 要是数组`);
+      else {
+        n.changes.forEach((c, j) => {
+          if (!MM_DD.test(c.date || '')) err(`${at}.changes[${j}].date 需要 MM-DD`);
+          if (!c.text) err(`${at}.changes[${j}].text 不能为空`);
+        });
+        if (!n.updated) err(`${at} 有变更记录就必须写 updated（页面靠它显示「更新 X」）`);
+      }
+    }
+
+    if (/[！!]/.test(n.title)) warn(`${at}.title 用了感叹号，规范里不用`);
+    if (/紧急|速看|必看/.test(n.title)) warn(`${at}.title 用了「紧急/速看」，真的紧急请放 today`);
+  });
+
+  (d.today || []).forEach((t, i) => {
+    if (!t.tag) err(`notices.today[${i}] 缺少 tag`);
+    if (!t.text) err(`notices.today[${i}] 缺少 text`);
+  });
+
+  (d.rumors || []).forEach((r, i) => {
+    if (!r.src) err(`notices.rumors[${i}] 缺少 src（来源必须写）`);
+    if (!MM_DD.test(r.date || '')) err(`notices.rumors[${i}].date 需要 MM-DD`);
+  });
+
+  privacyCheck('notices', d);
+} catch (e) {
+  err(`data/notices.json 解析失败：${e.message}`);
+}
+
+/* ---------------- lost.json ---------------- */
+try {
+  const d = read('data/lost.json');
+  (d.items || []).forEach((it, i) => {
+    const at = `lost.items[${i}]「${(it.title || '').slice(0, 12)}」`;
+    if (['寻找', '拾到'].indexOf(it.kind) < 0) err(`${at}.kind 只能是 寻找 或 拾到`);
+    if (!it.title) err(`${at} 缺少 title`);
+    if (!MM_DD.test(it.date || '')) err(`${at}.date 需要 MM-DD`);
+    if (!it.contact) err(`${at} 缺少 contact（写「送到高二(8)班」这种）`);
+    if (['进行中', '已找回', '待认领', '已上交'].indexOf(it.status) < 0) {
+      err(`${at}.status 只能是 进行中 / 已找回 / 待认领 / 已上交`);
+    }
+    (it.imgs || []).forEach((p) => {
+      if (!existsSync(join(root, p))) err(`${at} 图片不存在：${p}`);
+    });
+  });
+  privacyCheck('lost', d);
+} catch (e) {
+  err(`data/lost.json 解析失败：${e.message}`);
+}
+
+/* ---------------- schedule.json ---------------- */
+try {
+  const d = read('data/schedule.json');
+  const days = (d.days || []).length;
+  const periods = (d.periods || []).length;
+  if (!days || !periods) err('schedule 缺少 days 或 periods');
+
+  const ids = new Set();
+  (d.classes || []).forEach((c, i) => {
+    const at = `schedule.classes[${i}]${c.name ? `(${c.name})` : ''}`;
+    if (!c.id) err(`${at} 缺少 id`);
+    else if (ids.has(c.id)) err(`${at} id 重复`);
+    else ids.add(c.id);
+
+    if (!c.name) err(`${at} 缺少 name`);
+    if (c.rows && c.rows.length > periods) err(`${at}.rows 行数超过 periods`);
+    (c.rows || []).forEach((row, r) => {
+      if (row.length !== days) err(`${at}.rows[${r}] 有 ${row.length} 格，应该是 ${days} 格`);
+    });
+  });
+} catch (e) {
+  err(`data/schedule.json 解析失败：${e.message}`);
+}
+
+/* ---------------- materials.json ---------------- */
+try {
+  const d = read('data/materials.json');
+  (d.items || []).forEach((m, i) => {
+    const at = `materials.items[${i}]`;
+    ['title', 'subject', 'grade', 'type', 'size', 'date'].forEach((k) => {
+      if (!m[k]) err(`${at} 缺少 ${k}`);
+    });
+    if (!MM_DD.test(m.date || '')) err(`${at}.date 需要 MM-DD`);
+    if (!m.url) err(`${at} 缺少 url（没有就写 "#"）`);
+  });
+  privacyCheck('materials', d);
+} catch (e) {
+  err(`data/materials.json 解析失败：${e.message}`);
+}
+
+/* ---------------- 输出 ---------------- */
+warns.forEach((w) => console.log(`⚠️  ${w}`));
+errors.forEach((e) => console.log(`❌ ${e}`));
+
+if (errors.length) {
+  console.log(`\n共 ${errors.length} 个错误，改完再提交。`);
+  process.exit(1);
+}
+console.log(`✅ 数据检查通过${warns.length ? `（${warns.length} 条提醒）` : ''}`);
