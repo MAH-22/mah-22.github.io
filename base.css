@@ -362,3 +362,11 @@ html.page-enter .wrap {
 @media (prefers-reduced-motion: reduce) {
     .sk { animation: none; opacity: .6; }
 }
+
+/* 搜索框用自绘的清空按钮，去掉浏览器自带那个叉 */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
