@@ -586,6 +586,10 @@
         (async function () {
             const $ = (id) => document.getElementById(id);
             const pad = (n) => String(n).padStart(2, '0');
+            const fmtTime = (iso) => {
+                const d = new Date(iso);
+                return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            };
             const now = new Date();
 
             $('today').textContent =
@@ -593,8 +597,9 @@
 
             /* ---------- 先拿配置和内容 ---------- */
             let cfg = {
-                holidayName: '放寒假',
+                holidayName: '放假',
                 holidayStart: '',
+                returnAt: '',
                 termStart: '',
                 grades: [
                     { id: 'g1', name: '高一' },
@@ -614,6 +619,7 @@
                     cfg.holidayName = site.holiday.name || cfg.holidayName;
                     cfg.holidayStart = site.holiday.start || '';
                     cfg.termStart = site.holiday.termStart || '';
+                    cfg.returnAt = site.holiday.return || '';
                 }
                 if (site.contact && site.contact.mail) cfg.mail = site.contact.mail;
                 if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
@@ -712,27 +718,40 @@
                 cdName.textContent = '放假安排';
                 cdPending.hidden = false;
             } else {
-                cdName.textContent = `距离${cfg.holidayName}`;
                 cdLive.hidden = false;
+                document.getElementById('gradeChips').hidden = true;
 
-                const target = new Date(cfg.holidayStart).getTime();
+                const startTs = new Date(cfg.holidayStart).getTime();
+                const backTs = cfg.returnAt ? new Date(cfg.returnAt).getTime() : 0;
+
                 const tick = () => {
-                    const diff = target - Date.now();
+                    const nowTs = Date.now();
+                    const onBreak = nowTs >= startTs;
+                    const back = backTs && nowTs < backTs;
+
+                    const target = onBreak ? backTs : startTs;
+                    cdName.textContent = onBreak
+                        ? (back ? '距离返校' : `已经${cfg.holidayName}`)
+                        : `距离${cfg.holidayName}`;
+
+                    const diff = target - nowTs;
                     if (diff <= 0) {
-                        cdName.textContent = `已经${cfg.holidayName}`;
                         cdDay.textContent = '0';
                         cdHour.textContent = '0';
-                        cdSub.textContent = '好好休息';
+                        cdSub.textContent = onBreak ? '已返校，按课表上课' : '好好休息';
                         return;
                     }
+
                     const d = Math.floor(diff / 86400000);
                     const h = Math.floor((diff % 86400000) / 3600000);
                     const m = Math.floor((diff % 3600000) / 60000);
                     cdDay.textContent = d;
                     cdHour.textContent = pad(h);
-                    cdSub.textContent = [weekText, `${d} 天 ${pad(h)} 小时 ${pad(m)} 分`]
-                        .filter(Boolean).join(' · ');
+                    cdSub.textContent = onBreak
+                        ? `${fmtTime(cfg.returnAt)} 前返校 · ${d} 天 ${pad(h)} 小时 ${pad(m)} 分`
+                        : `${fmtTime(cfg.holidayStart)} 放假 · ${d} 天 ${pad(h)} 小时`;
                 };
+
                 tick();
                 setInterval(tick, 1000);
             }

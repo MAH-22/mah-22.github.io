@@ -3,6 +3,9 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* hidden 要压得住 display:flex 这类规则 */
+[hidden] { display: none !important; }
+
 html {
     -webkit-text-size-adjust: 100%;
     background: var(--bg);

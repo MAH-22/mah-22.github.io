@@ -9,13 +9,24 @@
     "mail": "suyulin1596@gmail.com"
   },
   "holiday": {
-    "name": "放寒假",
-    "start": "",
+    "name": "月休",
+    "start": "2026-11-30T10:45:00+08:00",
+    "return": "2026-12-02T12:30:00+08:00",
     "termStart": "2026-09-01T08:00:00+08:00"
   },
   "grades": [
-    { "id": "g1", "name": "高一" },
-    { "id": "g2", "name": "高二" },
-    { "id": "g3", "name": "高三", "default": true }
+    {
+      "id": "g1",
+      "name": "高一"
+    },
+    {
+      "id": "g2",
+      "name": "高二"
+    },
+    {
+      "id": "g3",
+      "name": "高三",
+      "default": true
+    }
   ]
 }
