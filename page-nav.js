@@ -35,7 +35,7 @@
     /* ---------- 退场 ---------- */
     function leave(href) {
         var from = ORDER.indexOf(currentFile());
-        var to = ORDER.indexOf(href.split('/').pop());
+        var to = ORDER.indexOf(href.split('?')[0].split('/').pop());
         var dir = (to >= from) ? 1 : -1;
 
         try { sessionStorage.setItem('navDir', dir); } catch (e) {}
@@ -57,11 +57,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.tabbar a').forEach(function (a) {
+        document.querySelectorAll('a[href]').forEach(function (a) {
+            var href = a.getAttribute('href');
+            if (!href) return;
+            if (a.target && a.target !== '_self') return;
+            if (!/\.html(\?|$)/.test(href)) return;            // 只拦站内页面
+            if (/^(https?:|mailto:|\/\/)/.test(href)) return;
+
             a.addEventListener('click', function (e) {
-                var href = a.getAttribute('href');
-                if (ORDER.indexOf(href) < 0) return;          // 外链不拦
-                if (href === currentFile()) { e.preventDefault(); return; }  // 当前页不跳
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                var file = href.split('?')[0];
+                if (file === currentFile()) { e.preventDefault(); return; }
                 e.preventDefault();
                 leave(href);
             });
