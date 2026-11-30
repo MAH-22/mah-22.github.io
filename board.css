@@ -160,6 +160,23 @@
     body[data-page="index"] .cd-sub { font-size: 18px; margin-top: 16px; }
     body[data-page="index"] .cd-pending { font-size: 54px; }
 
+    body[data-page="index"] .cd-facts { gap: 14px; margin-top: 22px; }
+    body[data-page="index"] .cd-fact { padding: 16px 20px; border-radius: 16px; min-width: 180px; }
+    body[data-page="index"] .cd-fact b { font-size: 15px; letter-spacing: .1em; }
+    body[data-page="index"] .cd-fact span { font-size: 21px; }
+
+    body[data-page="index"] .wx-head .cd-label { font-size: 20px; }
+    body[data-page="index"] .wx-back { font-size: 17px; }
+    body[data-page="index"] .wx-days { gap: 14px; margin-top: 20px; }
+    body[data-page="index"] .wx-day { padding: 20px 10px; border-radius: 16px; }
+    body[data-page="index"] .wx-day .d { font-size: 16px; }
+    body[data-page="index"] .wx-day svg { width: 42px; height: 42px; margin: 12px auto 10px; }
+    body[data-page="index"] .wx-day .t { font-size: 26px; }
+    body[data-page="index"] .wx-day .t small { font-size: 19px; }
+    body[data-page="index"] .wx-day .p { font-size: 15px; margin-top: 6px; }
+    body[data-page="index"] .wx-tip { font-size: 20px; margin-top: 18px; gap: 12px; }
+    body[data-page="index"] .wx-tip em { font-size: 21px; }
+
     body[data-page="index"] .chips { gap: 10px; }
     body[data-page="index"] .chips .chip { font-size: 18px; padding: 9px 18px; min-height: 44px; }
 

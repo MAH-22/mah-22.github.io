@@ -61,6 +61,107 @@
 
         .date { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
 
+
+        /* 放假卡：学生最关心的信息，给足层级 */
+        .cd-facts {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .cd-fact {
+            flex: 1 1 0;
+            min-width: 140px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: var(--bg-soft);
+        }
+
+        .cd-fact b {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin-bottom: 2px;
+        }
+
+        .cd-fact span { font-size: 13px; color: var(--ink); }
+
+        /* 天气回退面板 */
+        .countdown.show-weather .cd-head,
+        .countdown.show-weather #paneG1,
+        .countdown.show-weather #paneG2,
+        .countdown.show-weather #paneG3 { display: none; }
+
+        .wx-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .wx-back {
+            font: inherit;
+            font-size: 11.5px;
+            color: var(--accent);
+            background: none;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .wx-days {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .wx-day {
+            text-align: center;
+            padding: 12px 6px;
+            border-radius: 12px;
+            background: var(--bg-soft);
+        }
+
+        .wx-day .d { font-size: 11.5px; color: var(--muted); }
+
+        .wx-day svg {
+            width: 26px;
+            height: 26px;
+            margin: 8px auto 6px;
+            display: block;
+            color: var(--ink);
+        }
+
+        .wx-day .t { font-size: 15px; font-weight: 600; }
+        .wx-day .t small { font-weight: 400; color: var(--muted); font-size: 12px; }
+        .wx-day .p { font-size: 10.5px; color: var(--accent); margin-top: 3px; }
+
+        .wx-tip {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wx-tip em {
+            font-style: normal;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .wx-tip .dot { color: var(--muted); }
+
+        .wx-note {
+            margin-top: 6px;
+            font-size: 10.5px;
+            color: var(--muted);
+        }
+
         .searchbar {
             display: flex;
             align-items: center;
@@ -490,6 +591,7 @@
                         <span class="big" id="cdHour">--</span><span class="unit">小时</span>
                     </div>
                     <div class="cd-sub" id="cdSub">——</div>
+                    <div class="cd-facts" id="cdFacts"></div>
                 </div>
 
                 <div id="cdPending" hidden>
@@ -518,6 +620,15 @@
             <div id="paneG2" hidden>
                 <p class="cd-pending">暂无消息</p>
                 <p class="cd-sub">高二的放假安排还没拿到，有了会补上</p>
+            </div>
+
+            <div id="cdWeather" hidden>
+                <div class="wx-head">
+                    <span class="cd-label"><i></i><span>曾都 · 未来 3 天</span></span>
+                    <button class="wx-back" id="wxBack" type="button">看放假 →</button>
+                </div>
+                <div class="wx-days" id="wxDays"></div>
+                <div class="wx-tip" id="wxTip"></div>
             </div>
         </div>
 
@@ -562,9 +673,11 @@
         (async function () {
             const $ = (id) => document.getElementById(id);
             const pad = (n) => String(n).padStart(2, '0');
+            /* 直接读配置里的字面时间，避免观众所在时区把 10:45 显示成 02:45 */
             const fmtTime = (iso) => {
-                const d = new Date(iso);
-                return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+                if (!m) return iso || '';
+                return `${+m[2]} 月 ${+m[3]} 日 ${m[4]}:${m[5]}`;
             };
             const now = new Date();
 
@@ -745,6 +858,126 @@
                         ${it.end ? `<span class="end">${it.end}</span>` : ''}
                     </li>`).join('');
             }
+
+
+            /* ---------- 放假/返校时间点 ---------- */
+            const factsEl = $('cdFacts');
+            if (hasOfficial && factsEl) {
+                const parts = [];
+                parts.push(`<div class="cd-fact"><b>放假</b><span>${fmtTime(cfg.holidayStart)}</span></div>`);
+                if (cfg.returnAt) {
+                    parts.push(`<div class="cd-fact"><b>返校</b><span>${fmtTime(cfg.returnAt)}</span></div>`);
+                }
+                factsEl.innerHTML = parts.join('');
+            }
+
+            /* ---------- 没有放假消息时，10 秒后切天气 ---------- */
+            const WX = {
+                lat: 31.69,
+                lon: 113.38,
+                city: '曾都',
+                key: 'zdyz.wx.v1'
+            };
+
+            const WX_ICON = {
+                sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>',
+                cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h9.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.6 9.6 3.7 3.7 0 0 0 7 18z"/></svg>',
+                rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 7.2 3.4 3.4 0 0 0 7 15z"/><path d="M8.5 18.2 7.6 20M12.5 18.2 11.6 20M16.5 18.2 15.6 20"/></svg>',
+                snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 6.2 3.4 3.4 0 0 0 7 14z"/><path d="M9 17.6v2.2M8 18.7h2M15 17.6v2.2M14 18.7h2"/></svg>',
+                storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 6.2 3.4 3.4 0 0 0 7 14z"/><path d="m12.5 16-2 3.4h3l-1.6 2.6"/></svg>',
+                fog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9h16M5.5 13h13M7 17h10"/></svg>'
+            };
+
+            function wxKind(code) {
+                if (code === 0) return { t: '晴', i: 'sun' };
+                if (code <= 2) return { t: '多云', i: 'cloud' };
+                if (code === 3) return { t: '阴', i: 'cloud' };
+                if (code === 45 || code === 48) return { t: '雾', i: 'fog' };
+                if (code >= 51 && code <= 57) return { t: '小雨', i: 'rain' };
+                if (code >= 61 && code <= 67) return { t: '雨', i: 'rain' };
+                if (code >= 71 && code <= 77) return { t: '雪', i: 'snow' };
+                if (code >= 80 && code <= 82) return { t: '阵雨', i: 'rain' };
+                if (code >= 85 && code <= 86) return { t: '阵雪', i: 'snow' };
+                if (code >= 95) return { t: '雷雨', i: 'storm' };
+                return { t: '—', i: 'cloud' };
+            }
+
+            const DAY_NAME = ['今天', '明天', '后天'];
+
+            function renderWeather(days) {
+                $('wxDays').innerHTML = days.map((d, i) => {
+                    const k = wxKind(d.code);
+                    return `<div class="wx-day">
+                        <div class="d">${DAY_NAME[i] || d.date}</div>
+                        ${WX_ICON[k.i]}
+                        <div class="t">${Math.round(d.max)}°<small> / ${Math.round(d.min)}°</small></div>
+                        ${d.rain >= 40 ? `<div class="p">降水 ${d.rain}%</div>` : ''}
+                    </div>`;
+                }).join('');
+
+                const mins = days.map((d) => d.min);
+                const maxs = days.map((d) => d.max);
+                const rainy = days.some((d) => d.rain >= 50 || (d.code >= 51 && d.code <= 82) || d.code >= 95);
+                const snowy = days.some((d) => (d.code >= 71 && d.code <= 77) || (d.code >= 85 && d.code <= 86));
+
+                const tips = [];
+                if (rainy || snowy) tips.push('记得带伞');
+                if (Math.min.apply(null, mins) <= 5) tips.push('注意保暖');
+                if (Math.max.apply(null, maxs) >= 32) tips.push('注意防晒');
+                if (snowy) tips.push('路面湿滑，走慢点');
+                if (!tips.length) tips.push('天气平稳，正常出行');
+
+                $('wxTip').innerHTML = tips.map((t) => `<em>${t}</em>`).join('<span class="dot">·</span>');
+            }
+
+            async function loadWeather() {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(WX.key) || 'null');
+                    if (cached && Date.now() - cached.t < 3600 * 1000) return cached.days;
+                } catch (e) { }
+
+                const url = 'https://api.open-meteo.com/v1/forecast' +
+                    `?latitude=${WX.lat}&longitude=${WX.lon}` +
+                    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+                    '&forecast_days=3&timezone=Asia%2FShanghai';
+
+                const res = await fetch(url, { cache: 'no-store' });
+                const json = await res.json();
+                const d = json.daily;
+                const days = d.time.map((date, i) => ({
+                    date,
+                    code: d.weather_code[i],
+                    max: d.temperature_2m_max[i],
+                    min: d.temperature_2m_min[i],
+                    rain: d.precipitation_probability_max[i] || 0
+                }));
+
+                try { localStorage.setItem(WX.key, JSON.stringify({ t: Date.now(), days })); } catch (e) { }
+                return days;
+            }
+
+            function flipWeather() {
+                document.querySelector('.countdown').classList.add('show-weather');
+                $('cdWeather').hidden = false;
+            }
+
+            if (!hasOfficial) {
+                setTimeout(async () => {
+                    flipWeather();
+                    try {
+                        renderWeather(await loadWeather());
+                    } catch (e) {
+                        console.warn('天气获取失败', e);
+                        $('wxDays').innerHTML = '';
+                        $('wxTip').innerHTML = '<em>🌫 天气没拿到</em><em>稍后再试</em>';
+                    }
+                }, 10000);
+            }
+
+            $('wxBack').addEventListener('click', () => {
+                document.querySelector('.countdown').classList.remove('show-weather');
+                $('cdWeather').hidden = true;
+            });
 
             renderList($('todayList'), notices.today);
 
