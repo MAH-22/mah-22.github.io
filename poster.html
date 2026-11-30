@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ZDYZ Unofficial · 宣传页</title>
+    <meta name="theme-color" content="#f6f3ec">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #f6f3ec;
+            --card: #fffdf8;
+            --ink: #14161a;
+            --muted: #6f6a60;
+            --line: rgba(20, 22, 26, .12);
+            --accent: #2f6bff;
+            --accent-soft: rgba(47, 107, 255, .1);
+            --warm: #a5561f;
+            --ok: #2f6b4a;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { background: #e9e4d8; }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font);
+            -webkit-font-smoothing: antialiased;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 26px 22px 26px;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(20, 22, 26, .05) 1px, transparent 1px);
+            background-size: 6px 6px;
+            opacity: .7;
+            pointer-events: none;
+        }
+
+        body > * { position: relative; }
+
+        /* 顶部 */
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--ink);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .top b { font-size: 16px; letter-spacing: -.01em; }
+        .top span { font-size: 11px; color: var(--muted); letter-spacing: .14em; margin-left: 4px; }
+
+        /* 标题 */
+        h1 {
+            font-size: 33px;
+            line-height: 1.18;
+            letter-spacing: -.035em;
+            font-weight: 700;
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--accent);
+        }
+
+        .lead {
+            margin-top: 14px;
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--muted);
+        }
+
+        .lead b { color: var(--ink); font-weight: 600; }
+
+        /* 功能 */
+        .feats {
+            margin-top: 26px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .feat {
+            display: flex;
+            gap: 12px;
+            padding: 14px 15px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .feat svg {
+            flex: 0 0 auto;
+            width: 22px;
+            height: 22px;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .feat b {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+        }
+
+        .feat span {
+            display: block;
+            margin-top: 3px;
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* 网址 */
+        .url {
+            margin-top: 24px;
+            padding: 18px;
+            border-radius: 16px;
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .url .k {
+            font-size: 11px;
+            letter-spacing: .18em;
+            opacity: .6;
+        }
+
+        .url .addr {
+            margin-top: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 24px;
+            letter-spacing: -.02em;
+            word-break: break-all;
+        }
+
+        .url .how {
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.75;
+            opacity: .72;
+        }
+
+        .url .how b { opacity: 1; font-weight: 600; }
+
+        /* 对比 */
+        .diff {
+            margin-top: 24px;
+        }
+
+        .diff h2 {
+            font-size: 11.5px;
+            letter-spacing: .16em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .rows { margin-top: 10px; }
+
+        .row {
+            display: grid;
+            grid-template-columns: 74px 1fr 1fr;
+            gap: 8px;
+            padding: 11px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .row:last-child { border-bottom: 0; }
+
+        .row .h {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .row .wall { color: var(--muted); }
+        .row .here { color: var(--ink); font-weight: 500; }
+
+        .row.head {
+            font-size: 10.5px;
+            letter-spacing: .12em;
+            color: var(--muted);
+            padding-bottom: 6px;
+        }
+
+        /* 场景 */
+        .scene {
+            margin-top: 22px;
+            padding: 16px 16px 14px;
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            background: rgba(255, 253, 248, .6);
+        }
+
+        .scene b { font-size: 13px; }
+
+        .scene p {
+            margin-top: 6px;
+            font-size: 12.5px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        /* 页脚 */
+        .foot {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            font-size: 11.5px;
+            line-height: 1.9;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .foot b { color: var(--ink); font-weight: 600; }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <div class="mark">Z</div>
+        <div><b>ZDYZ</b><span>UNOFFICIAL</span></div>
+    </div>
+
+    <h1>群里发的通知，<br><em>教室里也能看见。</em></h1>
+
+    <p class="lead">
+        住读生一周摸不到手机，老师发在群里的调课、放假、考试安排，常常传不到。
+        这个站把<b>通知、失物招领、班级课表</b>整理到一页上，教室大屏能开，谁的手机也能开。
+    </p>
+
+    <div class="feats">
+        <div class="feat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4.5h9L18 8v11.5H6z" />
+                <path d="M9 9h6M9 12.5h6M9 16h4" />
+            </svg>
+            <div>
+                <b>通知归档</b>
+                <span>放假、调课、考试，一条条排好，不会像群消息那样被刷走。</span>
+            </div>
+        </div>
+
+        <div class="feat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z" />
+                <path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6" />
+            </svg>
+            <div>
+                <b>失物招领</b>
+                <span>和校园墙同步，只留 7 天，带图，写明送到哪个班。</span>
+            </div>
+        </div>
+
+        <div class="feat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.5" y="5.5" width="17" height="15" rx="3" />
+                <path d="M8 3v4M16 3v4M3.5 10.5h17" />
+            </svg>
+            <div>
+                <b>班级课表</b>
+                <span>按班看，走班的那节标两门课，不用再翻群相册。</span>
+            </div>
+        </div>
+
+        <div class="feat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="19" height="12" rx="2" />
+                <path d="M8 20h8" />
+            </svg>
+            <div>
+                <b>大屏也能用</b>
+                <span>教室一体机打开，字自动放大，坐在后排也看得清。</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="url">
+        <div class="k">网址</div>
+        <div class="addr">hizdyz.github.io</div>
+        <div class="how">
+            记法：<b>hi + zdyz</b>（曾都一中）＝ 嗨，曾一中<br>
+            浏览器输入一次，加到桌面就不用再记
+        </div>
+    </div>
+
+    <div class="diff">
+        <h2>和校园墙不一样</h2>
+        <div class="rows">
+            <div class="row head">
+                <span></span><span class="wall">校园墙</span><span class="here">本站</span>
+            </div>
+            <div class="row">
+                <span class="h">形式</span>
+                <span class="wall">聊天流，发完就沉</span>
+                <span class="here">分类归档，能翻回来</span>
+            </div>
+            <div class="row">
+                <span class="h">查找</span>
+                <span class="wall">只能往上翻</span>
+                <span class="here">关键词搜，按年级分</span>
+            </div>
+            <div class="row">
+                <span class="h">时效</span>
+                <span class="wall">永久刷屏</span>
+                <span class="here">失物只留 7 天</span>
+            </div>
+            <div class="row">
+                <span class="h">场合</span>
+                <span class="wall">手机上刷</span>
+                <span class="here">手机、教室大屏都行</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="scene">
+        <b>为什么要做这个</b>
+        <p>住读生没有手机，群里发的东西看不到；贴在班里的通知，别的班看不到。
+            把它搬到所有人都能开的一页上，信息就不再只停在某个人的手机里。</p>
+    </div>
+
+    <div class="foot">
+        非官方 · 学生自发维护 · 不收集任何个人信息<br>
+        投稿或纠错：<b>suyulin1596@gmail.com</b>
+    </div>
+</body>
+
+</html>
