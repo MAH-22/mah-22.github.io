@@ -97,7 +97,7 @@
         </div>
 
         <div class="updated" id="updated"></div>
-        <div id="list"></div>
+        <div id="list" class="stagger"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
         <div id="empty" class="empty" hidden>暂时没有通知</div>
 
         <footer>
@@ -129,8 +129,8 @@
 
                 if (data.updated) updatedEl.textContent = `最近更新：${data.updated}`;
 
-                listEl.innerHTML = items.map((n) => `
-                    <div class="notice" data-id="${n.id}">
+                listEl.innerHTML = items.map((n, i) => `
+                    <div class="notice" data-id="${n.id}" style="--i:${i}">
                         <button class="notice-head" type="button" aria-expanded="false">
                             <span class="tag">${n.tag}</span>
                             <span class="body">

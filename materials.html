@@ -64,7 +64,7 @@
         <div class="filter-bar" id="filters"></div>
 
         <div class="count" id="count"></div>
-        <ul class="list" id="list"></ul>
+        <ul class="list stagger" id="list"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
         <div id="empty" class="empty" hidden>这个科目还没有资料，等你来补</div>
 
         <div class="note">
@@ -122,8 +122,8 @@
 
                 emptyEl.hidden = items.length > 0;
 
-                listEl.innerHTML = items.map((m) => `
-                    <li>
+                listEl.innerHTML = items.map((m, i) => `
+                    <li class="stagger-child" style="--i:${i}">
                         <a class="item" href="${m.url}" target="_blank" rel="noopener">
                             <span class="body">
                                 <span class="title">${m.title}</span>

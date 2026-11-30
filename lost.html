@@ -68,7 +68,7 @@
         <div class="tabs" id="tabs"></div>
 
         <div class="count" id="count"></div>
-        <ul class="list" id="list"></ul>
+        <ul class="list stagger" id="list"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
         <div id="empty" class="empty" hidden>这里还没有记录</div>
 
         <div class="submit-card">
@@ -126,11 +126,12 @@
                 countEl.textContent = items.length ? `共 ${items.length} 条` : '';
                 emptyEl.hidden = items.length > 0;
 
-                listEl.innerHTML = items.map((i) => {
+                listEl.innerHTML = items.map((item, idx) => {
+                    const i = item;
                     const resolved = i.status === '已找回';
                     const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
                     return `
-                    <li>
+                    <li style="--i:${idx}">
                         <div class="item${resolved ? ' resolved' : ''}">
                             <span class="tag ${tagCls}">${i.kind}</span>
                             <span class="body">

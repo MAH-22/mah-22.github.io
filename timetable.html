@@ -247,6 +247,7 @@
                 <span class="hint" id="weekHint"></span>
             </div>
             <div class="card">
+                <div id="sk" class="sk tall"></div>
                 <div id="empty" class="empty" hidden></div>
                 <div class="table-scroll" id="gridWrap">
                     <table id="grid"></table>
@@ -307,6 +308,8 @@
             try {
                 DATA = await (await fetch('data/schedule.json', { cache: 'no-store' })).json();
             } catch (e) {
+                const sk = document.getElementById('sk');
+                if (sk) sk.remove();
                 emptyEl.hidden = false;
                 emptyEl.textContent = '课表加载失败，稍后再试';
                 return;
@@ -407,6 +410,8 @@
             }
 
             function renderGrid() {
+                const sk = document.getElementById('sk');
+                if (sk) sk.remove();
                 const cls = CLASSES.find((c) => c.id === classId);
                 if (!cls || !cls.rows || !cls.rows.length) {
                     gridEl.innerHTML = '';
@@ -426,10 +431,10 @@
                         const v = (cls.rows[r] || [])[c] || '';
                         return `<td class="${c === todayIdx ? 'is-today' : ''}">${cell(v)}</td>`;
                     }).join('');
-                    return `<tr><td>${p}</td>${cells}</tr>`;
+                    return `<tr style="--i:${r}"><td>${p}</td>${cells}</tr>`;
                 }).join('');
 
-                gridEl.innerHTML = head + `<tbody>${body}</tbody>`;
+                gridEl.innerHTML = head + `<tbody class="stagger">${body}</tbody>`;
             }
 
             if (!CLASSES.length) {

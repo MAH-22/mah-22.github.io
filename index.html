@@ -507,7 +507,7 @@
             <div class="sec-head">
                 <h2>今天</h2>
             </div>
-            <ul id="todayList"></ul>
+            <ul id="todayList" class="stagger"><li class="sk"></li><li class="sk"></li></ul>
         </section>
 
         <section>
@@ -515,7 +515,7 @@
                 <h2>最新通知</h2>
                 <a href="notices.html">全部 →</a>
             </div>
-            <ul id="newsList"></ul>
+            <ul id="newsList" class="stagger"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
         </section>
 
         <section>
@@ -714,8 +714,8 @@
                     el.innerHTML = '<li class="row"><span class="txt">暂时没有内容</span></li>';
                     return;
                 }
-                el.innerHTML = items.map((it) => `
-                    <li class="row">
+                el.innerHTML = items.map((it, i) => `
+                    <li class="row" style="--i:${i}">
                         <span class="tag${it.warn ? ' warn' : ''}">${it.tag}</span>
                         <span class="txt">${it.text}<small>${it.note || ''}</small></span>
                         ${it.end ? `<span class="end">${it.end}</span>` : ''}

@@ -305,3 +305,43 @@ html.page-enter .wrap {
     animation: page-in .3s var(--ease-out) both;
     will-change: opacity, filter, transform;
 }
+
+/* ---------- 内容填充的入场 ---------- */
+@keyframes item-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.stagger > * {
+    animation: item-in .26s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 28ms);
+}
+
+.fade-in {
+    animation: item-in .3s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stagger > *, .fade-in { animation: none; }
+}
+
+/* ---------- 加载骨架 ---------- */
+.sk {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    height: 58px;
+    margin-bottom: 8px;
+    animation: sk-pulse 1.2s ease-in-out infinite;
+}
+
+.sk.tall { height: 96px; }
+
+@keyframes sk-pulse {
+    0%, 100% { opacity: .5; }
+    50% { opacity: .95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; opacity: .6; }
+}
