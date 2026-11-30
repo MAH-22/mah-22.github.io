@@ -359,3 +359,80 @@ html.page-enter .wrap {
 @media (prefers-reduced-motion: reduce) {
     .sk { animation: none; opacity: .6; }
 }
+
+/* ---------- 瑞士国际主义：排版与结构上的补充 ---------- */
+html[data-theme="swiss"] .page-title h1 {
+    font-weight: 700;
+    letter-spacing: -.05em;
+}
+
+html[data-theme="swiss"] .sec-head h2,
+html[data-theme="swiss"] .card h2 {
+    letter-spacing: .2em;
+    color: var(--ink);
+}
+
+html[data-theme="swiss"] .card,
+html[data-theme="swiss"] .countdown,
+html[data-theme="swiss"] .item,
+html[data-theme="swiss"] .row,
+html[data-theme="swiss"] .notice,
+html[data-theme="swiss"] .tile,
+html[data-theme="swiss"] .cls-btn,
+html[data-theme="swiss"] .submit-card {
+    border-color: var(--line-strong);
+}
+
+html[data-theme="swiss"] .searchbar {
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+html[data-theme="swiss"] .hints button {
+    border-color: var(--line-strong);
+}
+
+html[data-theme="swiss"] .search-box {
+    border-color: var(--line-strong);
+}
+
+html[data-theme="swiss"] .tag {
+    background: var(--ink);
+    color: var(--bg);
+    letter-spacing: .06em;
+}
+
+html[data-theme="swiss"] .tag.warn {
+    background: var(--accent);
+    color: #fff;
+}
+
+html[data-theme="swiss"] .tag.ok {
+    background: var(--ink);
+    color: var(--bg);
+}
+
+html[data-theme="swiss"] .tag.mute {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+}
+
+html[data-theme="swiss"] .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    border-radius: 0;
+}
+
+html[data-theme="swiss"] .tabbar {
+    border-top: 2px solid var(--line-strong);
+}
+
+html[data-theme="swiss"] .tabbar a {
+    letter-spacing: .06em;
+}
+
+html[data-theme="swiss"] .btn.primary {
+    background: var(--accent);
+    color: #fff;
+}
