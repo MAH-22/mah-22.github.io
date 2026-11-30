@@ -300,6 +300,62 @@
         .tag.warn { background: rgba(217, 119, 6, .12); color: var(--warn); }
 
         .row .txt { font-size: 14px; line-height: 1.45; }
+
+        /* 通知行：可点开看摘要 */
+        .news-item {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .news-item .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin: 0;
+            padding: 13px 15px;
+            border: 0;
+            background: none;
+            border-radius: 0;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .news-item .row .chev {
+            flex: 0 0 auto;
+            width: 14px;
+            height: 14px;
+            color: var(--muted);
+            transition: transform .22s cubic-bezier(.33, 1, .68, 1);
+        }
+
+        .news-item.open .row .chev { transform: rotate(180deg); }
+
+        .news-more {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .26s cubic-bezier(.33, 1, .68, 1);
+        }
+
+        .news-more p {
+            padding: 0 16px 14px;
+            font-size: 12.5px;
+            line-height: 1.75;
+            color: var(--muted);
+            white-space: pre-line;
+        }
+
+        .news-more a {
+            display: inline-block;
+            margin: 0 16px 14px;
+            font-size: 12px;
+            color: var(--accent);
+        }
         .row .txt small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
         .row .end { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
 
@@ -691,11 +747,57 @@
             }
 
             renderList($('todayList'), notices.today);
-            renderList($('newsList'), notices.news.slice(0, 3).map((n) => ({
-                tag: n.tag,
-                text: n.title,
-                note: `${n.source} · ${n.date}`
-            })));
+
+            /* 首页只放 7 天内的，更早的去通知页看 */
+            const KEEP_DAYS = 7;
+            function daysAgo(str) {
+                if (!str) return 0;
+                const [m, d] = str.split('-').map(Number);
+                const now = new Date();
+                let dt = new Date(now.getFullYear(), m - 1, d);
+                if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
+                return (now - dt) / 86400000;
+            }
+
+            const freshNews = notices.news.filter((n) => daysAgo(n.date) <= KEEP_DAYS).slice(0, 3);
+            const newsEl = $('newsList');
+
+            if (!freshNews.length) {
+                newsEl.className = '';
+                newsEl.innerHTML = '<li class="row"><span class="txt">最近 7 天没有新通知<small>更早的在通知页</small></span></li>';
+            } else {
+                newsEl.className = 'stagger';
+                newsEl.innerHTML = freshNews.map((n, i) => `
+                    <li class="news-item" style="--i:${i}">
+                        <button class="row" type="button" aria-expanded="false">
+                            <span class="tag">${n.tag}</span>
+                            <span class="txt">${n.title}<small>${n.source} · ${n.date}</small></span>
+                            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div class="news-more">
+                            <p>${n.summary || '暂无摘要'}</p>
+                            ${n.link ? `<a href="${n.link}" target="_blank" rel="noopener">查看原文 ↗</a>` : ''}
+                        </div>
+                    </li>`).join('');
+
+                newsEl.querySelectorAll('.news-item').forEach((li) => {
+                    const btn = li.querySelector('button.row');
+                    const more = li.querySelector('.news-more');
+                    btn.addEventListener('click', () => {
+                        const open = li.classList.toggle('open');
+                        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        if (open) {
+                            more.style.maxHeight = more.scrollHeight + 'px';
+                        } else {
+                            more.style.maxHeight = more.scrollHeight + 'px';
+                            requestAnimationFrame(() => { more.style.maxHeight = '0px'; });
+                        }
+                    });
+                });
+            }
 
             renderChips();
             applyGrade();

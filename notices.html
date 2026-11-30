@@ -89,6 +89,16 @@
             padding-bottom: 1px;
         }
 
+        .group-head {
+            grid-column: 1 / -1;
+            margin: 10px 2px 2px;
+            font-size: 11.5px;
+            letter-spacing: .1em;
+            color: var(--muted);
+        }
+
+        .group-head:first-child { margin-top: 0; }
+
         .updated {
             margin: 14px 2px 10px;
             font-size: 11.5px;
@@ -148,8 +158,22 @@
 
                 if (data.updated) updatedEl.textContent = `最近更新：${data.updated}`;
 
-                listEl.innerHTML = items.map((n, i) => `
-                    <div class="notice" data-id="${n.id}" style="--i:${i}">
+                /* 分组：最近 7 天 / 更早 */
+                function daysAgo(str) {
+                    if (!str) return 0;
+                    const [m, d] = str.split('-').map(Number);
+                    const now = new Date();
+                    let dt = new Date(now.getFullYear(), m - 1, d);
+                    if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
+                    return (now - dt) / 86400000;
+                }
+
+                const fresh = items.filter((n) => daysAgo(n.date) <= 7);
+                const older = items.filter((n) => daysAgo(n.date) > 7);
+
+                function cards(list, offset) {
+                    return list.map((n, i) => `
+                    <div class="notice" data-id="${n.id}" style="--i:${i + offset}">
                         <button class="notice-head" type="button" aria-expanded="false">
                             <span class="tag">${n.tag}</span>
                             <span class="body">
@@ -169,6 +193,11 @@
                             ${n.link ? `<a class="notice-link" href="${n.link}" target="_blank" rel="noopener">查看直播 / 原文 ↗</a>` : ''}
                         </div>
                     </div>`).join('');
+                }
+
+                listEl.innerHTML =
+                    (fresh.length ? `<div class="group-head">最近 7 天</div>` + cards(fresh, 0) : '') +
+                    (older.length ? `<div class="group-head">更早</div>` + cards(older, fresh.length) : '');
 
                 listEl.querySelectorAll('.notice').forEach((el) => {
                     const head = el.querySelector('.notice-head');
