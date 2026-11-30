@@ -341,6 +341,18 @@
 
         footer a { color: var(--muted); }
 
+        .foot-link {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 12.5px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 1px;
+        }
+
+        .foot-link:hover { border-color: var(--ink); }
+
+        .foot-dot { margin: 0 6px; opacity: .4; }
+
         /* ---------- 投稿弹窗 ---------- */
         .tile {
             font: inherit;
@@ -552,6 +564,10 @@
         </div>
 
         <footer>
+            <a class="foot-link" href="about.html">关于</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="mailto:suyulin1596@gmail.com">投稿</a>
+            <br>
             本站由学生自发维护，与学校官方无关<br>
             Maintained by students · Not affiliated with the school
         </footer>
