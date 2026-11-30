@@ -84,88 +84,85 @@
     </div>
 
     <script>
-        /* ======== 数据 ======== */
-        const ITEMS = [
-            {
-                kind: '寻找', title: '黑色保温杯', place: '图书馆三楼靠窗',
-                date: '11-28', contact: '高二(7)班 王同学', status: '进行中'
-            },
-            {
-                kind: '拾到', title: '饭卡一张（姓名已打码）', place: '食堂二楼 3 号窗口',
-                date: '11-27', contact: '交到一楼值班室', status: '已上交'
-            },
-            {
-                kind: '寻找', title: '蓝色雨伞，伞柄有贴纸', place: '教学楼 B 座 2 楼',
-                date: '11-25', contact: '高一(3)班 李同学', status: '进行中'
-            },
-            {
-                kind: '拾到', title: '《五年高考三年模拟》数学', place: '操场看台',
-                date: '11-22', contact: '高一(1)班 张同学', status: '已找回'
+        (async function () {
+            const tabsEl = document.getElementById('tabs');
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+
+            let ITEMS;
+            try {
+                ITEMS = (await (await fetch('data/lost.json', { cache: 'no-store' })).json()).items;
+            } catch (e) {
+                emptyEl.hidden = false;
+                emptyEl.textContent = '数据加载失败，稍后再试';
+                return;
             }
-        ];
 
-        const FILTERS = ['全部', '寻找', '拾到'];
-        let current = '全部';
+            const FILTERS = ['全部', '寻找', '拾到'];
+            let current = '全部';
 
-        const tabsEl = document.getElementById('tabs');
-        const listEl = document.getElementById('list');
-        const countEl = document.getElementById('count');
-        const emptyEl = document.getElementById('empty');
+            function renderTabs() {
+                tabsEl.innerHTML = FILTERS.map((f) => {
+                    const n = f === '全部' ? ITEMS.length : ITEMS.filter((i) => i.kind === f).length;
+                    return `<button class="chip${f === current ? ' active' : ''}" type="button" data-filter="${f}">
+                        ${f}<span style="opacity:.6;margin-left:4px">${n}</span>
+                    </button>`;
+                }).join('');
 
-        function renderTabs() {
-            tabsEl.innerHTML = FILTERS.map((f) => {
-                const n = f === '全部' ? ITEMS.length : ITEMS.filter((i) => i.kind === f).length;
-                return `<button class="chip${f === current ? ' active' : ''}" type="button" data-filter="${f}">
-                    ${f}<span style="opacity:.6;margin-left:4px">${n}</span>
-                </button>`;
-            }).join('');
-
-            tabsEl.querySelectorAll('.chip').forEach((c) => {
-                c.addEventListener('click', () => {
-                    current = c.dataset.filter;
-                    renderTabs();
-                    renderList();
+                tabsEl.querySelectorAll('.chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        current = c.dataset.filter;
+                        renderTabs();
+                        renderList();
+                    });
                 });
-            });
-        }
+            }
 
-        function renderList() {
-            const items = ITEMS.filter((i) => current === '全部' || i.kind === current);
-            countEl.textContent = items.length ? `共 ${items.length} 条` : '';
-            emptyEl.hidden = items.length > 0;
+            function renderList() {
+                const items = ITEMS.filter((i) => current === '全部' || i.kind === current);
+                countEl.textContent = items.length ? `共 ${items.length} 条` : '';
+                emptyEl.hidden = items.length > 0;
 
-            listEl.innerHTML = items.map((i) => {
-                const resolved = i.status === '已找回';
-                const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
-                return `
-                <li>
-                    <div class="item${resolved ? ' resolved' : ''}">
-                        <span class="tag ${tagCls}">${i.kind}</span>
-                        <span class="body">
-                            <span class="title">${i.title}</span>
-                            <span class="meta">
-                                <span>${i.place}</span>
-                                <span>${i.date}</span>
-                                <span>${i.status}</span>
+                listEl.innerHTML = items.map((i) => {
+                    const resolved = i.status === '已找回';
+                    const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
+                    return `
+                    <li>
+                        <div class="item${resolved ? ' resolved' : ''}">
+                            <span class="tag ${tagCls}">${i.kind}</span>
+                            <span class="body">
+                                <span class="title">${i.title}</span>
+                                <span class="meta">
+                                    <span>${i.place}</span>
+                                    <span>${i.date}</span>
+                                    <span>${i.status}</span>
+                                </span>
+                                <span class="contact">联系方式：${i.contact}</span>
                             </span>
-                            <span class="contact">联系方式：${i.contact}</span>
-                        </span>
-                    </div>
-                </li>`;
-            }).join('');
-        }
+                        </div>
+                    </li>`;
+                }).join('');
+            }
 
-        renderTabs();
-        renderList();
+            renderTabs();
+            renderList();
 
-        /* 投稿邮件 */
-        const subject = encodeURIComponent('失物投稿');
-        const body = encodeURIComponent(
-            '类型（寻找/拾到）：\n物品：\n地点：\n时间：\n联系方式：\n\n（可附照片链接）'
-        );
-        document.getElementById('mailBtn').href =
-            `mailto:suyulin1596@gmail.com?subject=${subject}&body=${body}`;
+            const subject = encodeURIComponent('失物投稿');
+            const body = encodeURIComponent(
+                '类型（寻找/拾到）：\n物品：\n地点：\n时间：\n联系方式：\n\n（可附照片链接）'
+            );
+            document.getElementById('mailBtn').href =
+                `mailto:suyulin1596@gmail.com?subject=${subject}&body=${body}`;
+        })();
     </script>
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+    </nav>
+
 </body>
 
 </html>

@@ -80,97 +80,75 @@
     </div>
 
     <script>
-        /* ======== 数据：换成真实链接就行 ======== */
-        const MATERIALS = [
-            {
-                title: '2025 届高三数学一轮复习讲义（完整版）',
-                subject: '数学', grade: '高三', type: '讲义',
-                size: 'PDF · 12MB', date: '11-26',
-                url: '#'
-            },
-            {
-                title: '近五年高考英语真题分类汇编',
-                subject: '英语', grade: '高三', type: '真题',
-                size: 'PDF · 8.4MB', date: '11-25',
-                url: '#'
-            },
-            {
-                title: '高中物理必修一公式速查表',
-                subject: '物理', grade: '高一', type: '笔记',
-                size: '图片 · 6 张', date: '11-24',
-                url: '#'
-            },
-            {
-                title: '化学方程式配平专项练习（含答案）',
-                subject: '化学', grade: '高二', type: '练习',
-                size: 'PDF · 3.1MB', date: '11-23',
-                url: '#'
-            },
-            {
-                title: '语文文言文实词 120 例整理',
-                subject: '语文', grade: '通用', type: '笔记',
-                size: 'PDF · 2.6MB', date: '11-22',
-                url: '#'
-            },
-            {
-                title: '生物必修二遗传题解题模板',
-                subject: '生物', grade: '高一', type: '笔记',
-                size: 'PDF · 1.8MB', date: '11-21',
-                url: '#'
+        (async function () {
+            const filtersEl = document.getElementById('filters');
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+
+            let MATERIALS;
+            try {
+                MATERIALS = (await (await fetch('data/materials.json', { cache: 'no-store' })).json()).items;
+            } catch (e) {
+                emptyEl.hidden = false;
+                emptyEl.textContent = '资料加载失败，稍后再试';
+                return;
             }
-        ];
 
-        const SUBJECTS = ['全部', ...new Set(MATERIALS.map((m) => m.subject))];
-        let current = '全部';
+            const SUBJECTS = ['全部', ...new Set(MATERIALS.map((m) => m.subject))];
+            let current = '全部';
 
-        const filtersEl = document.getElementById('filters');
-        const listEl = document.getElementById('list');
-        const countEl = document.getElementById('count');
-        const emptyEl = document.getElementById('empty');
-
-        function renderFilters() {
-            filtersEl.innerHTML = SUBJECTS.map((s) => `
-                <button class="chip${s === current ? ' active' : ''}" type="button" data-subject="${s}">${s}</button>
-            `).join('');
-            filtersEl.querySelectorAll('.chip').forEach((c) => {
-                c.addEventListener('click', () => {
-                    current = c.dataset.subject;
-                    renderFilters();
-                    renderList();
+            function renderFilters() {
+                filtersEl.innerHTML = SUBJECTS.map((s) => `
+                    <button class="chip${s === current ? ' active' : ''}" type="button" data-subject="${s}">${s}</button>
+                `).join('');
+                filtersEl.querySelectorAll('.chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        current = c.dataset.subject;
+                        renderFilters();
+                        renderList();
+                    });
                 });
-            });
-        }
+            }
 
-        function renderList() {
-            const items = MATERIALS.filter((m) => current === '全部' || m.subject === current);
+            function renderList() {
+                const items = MATERIALS.filter((m) => current === '全部' || m.subject === current);
 
-            countEl.textContent = items.length
-                ? `${current === '全部' ? '全部资料' : current} · ${items.length} 份`
-                : '';
+                countEl.textContent = items.length
+                    ? `${current === '全部' ? '全部资料' : current} · ${items.length} 份`
+                    : '';
 
-            emptyEl.hidden = items.length > 0;
+                emptyEl.hidden = items.length > 0;
 
-            listEl.innerHTML = items.map((m) => `
-                <li>
-                    <a class="item" href="${m.url}" target="_blank" rel="noopener">
-                        <span class="body">
-                            <span class="title">${m.title}</span>
-                            <span class="meta">
-                                <span class="tag">${m.subject}</span>
-                                <span class="tag mute">${m.grade}</span>
-                                <span>${m.type}</span>
-                                <span>${m.size}</span>
-                                <span>${m.date}</span>
+                listEl.innerHTML = items.map((m) => `
+                    <li>
+                        <a class="item" href="${m.url}" target="_blank" rel="noopener">
+                            <span class="body">
+                                <span class="title">${m.title}</span>
+                                <span class="meta">
+                                    <span class="tag">${m.subject}</span>
+                                    <span class="tag mute">${m.grade}</span>
+                                    <span>${m.type}</span>
+                                    <span>${m.size}</span>
+                                    <span>${m.date}</span>
+                                </span>
                             </span>
-                        </span>
-                        <span class="right arrow">↗</span>
-                    </a>
-                </li>`).join('');
-        }
+                            <span class="right arrow">↗</span>
+                        </a>
+                    </li>`).join('');
+            }
 
-        renderFilters();
-        renderList();
+            renderFilters();
+            renderList();
+        })();
     </script>
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+    </nav>
+
 </body>
 
 </html>

@@ -179,162 +179,120 @@
     </div>
 
     <script>
-        /* ======== 数据：照着改就行 ======== */
-        const DAYS = ['周一', '周二', '周三', '周四', '周五'];
-
-        const PERIODS = [
-            { no: '1', time: '08:00' },
-            { no: '2', time: '08:50' },
-            { no: '3', time: '09:50' },
-            { no: '4', time: '10:40' },
-            { no: '5', time: '14:00' },
-            { no: '6', time: '14:50' },
-            { no: '7', time: '15:50' },
-            { no: '8', time: '16:40' },
-            { no: '晚1', time: '18:50', night: true },
-            { no: '晚2', time: '19:40', night: true },
-            { no: '晚3', time: '20:30', night: true }
-        ];
-
-        const SCHEDULE = {
-            g3: {
-                name: '高三',
-                rows: [
-                    ['语文', '数学', '英语', '物理', '化学'],
-                    ['数学', '语文', '物理', '英语', '生物'],
-                    ['英语', '物理', '数学', '化学', '语文'],
-                    ['物理', '英语', '语文', '数学', '物理'],
-                    ['化学', '生物', '英语', '语文', '数学'],
-                    ['生物', '化学', '体育', '生物', '英语'],
-                    ['自习', '自习', '自习', '自习', '自习'],
-                    ['班会', '自习', '自习', '自习', '自习'],
-                    ['语文', '数学', '英语', '物理', '化学'],
-                    ['数学', '英语', '物理', '化学', '生物'],
-                    ['自习', '自习', '自习', '自习', '自习']
-                ]
-            },
-            g2: {
-                name: '高二',
-                rows: [
-                    ['数学', '语文', '英语', '化学', '物理'],
-                    ['语文', '英语', '数学', '物理', '化学'],
-                    ['英语', '数学', '语文', '生物', '政治'],
-                    ['物理', '化学', '生物', '语文', '数学'],
-                    ['化学', '物理', '体育', '英语', '语文'],
-                    ['生物', '政治', '自习', '数学', '英语'],
-                    ['自习', '自习', '自习', '自习', '自习'],
-                    ['班会', '自习', '自习', '自习', '自习'],
-                    ['数学', '语文', '英语', '物理', '化学'],
-                    ['英语', '数学', '物理', '化学', '生物'],
-                    ['自习', '自习', '自习', '自习', '自习']
-                ]
-            },
-            g1: {
-                name: '高一',
-                rows: []
-            }
-        };
-
-        /* ======== 逻辑 ======== */
-        const now = new Date();
-        const dayIdx = now.getDay();            // 0 周日
-        const todayIdx = dayIdx >= 1 && dayIdx <= 5 ? dayIdx - 1 : -1;
-
-        const chipsEl = document.getElementById('gradeChips');
-        const gridEl = document.getElementById('grid');
-        const todayBox = document.getElementById('todayBox');
-        const todayHint = document.getElementById('todayHint');
-        const weekHint = document.getElementById('weekHint');
-
-        weekHint.textContent = `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[dayIdx]}`;
-        todayHint.textContent = todayIdx >= 0 ? DAYS[todayIdx] : '今天休息';
-
-        let current = 'g3';
-
-        function renderChips() {
-            chipsEl.innerHTML = ['g3', 'g2', 'g1'].map((k) => `
-                <button class="chip${k === current ? ' active' : ''}" type="button" data-grade="${k}">
-                    ${SCHEDULE[k].name}
-                </button>`).join('');
-            chipsEl.querySelectorAll('.chip').forEach((c) => {
-                c.addEventListener('click', () => {
-                    current = c.dataset.grade;
-                    renderChips();
-                    renderAll();
-                });
-            });
-        }
-
-        function isEmpty(data) {
-            return !data.rows || !data.rows.length;
-        }
-
-        function renderToday() {
-            const data = SCHEDULE[current];
-            if (isEmpty(data)) {
-                todayBox.innerHTML = `<div class="empty">${data.name}的课表还没整理出来<br>有准确版本欢迎投稿</div>`;
-                return;
-            }
-            if (todayIdx < 0) {
-                todayBox.innerHTML = '<div class="empty">今天不上课，好好休息</div>';
-                return;
-            }
-
-            const nowMin = now.getHours() * 60 + now.getMinutes();
-            const html = PERIODS.map((p, i) => {
-                const subj = (data.rows[i] || [])[todayIdx] || '—';
-                const [h, m] = p.time.split(':').map(Number);
-                const start = h * 60 + m;
-                const end = start + (p.night ? 40 : 45);   // 晚自习 40 分钟
-                const isNow = nowMin >= start && nowMin < end;
-                return `
-                    <div class="today-item${isNow ? ' now' : ''}">
-                        <span class="period-no">${p.no}</span>
-                        <span class="subject">${subj}${p.night ? '<small>晚自习</small>' : ''}</span>
-                        <span class="time">${p.time}</span>
-                    </div>`;
-            }).join('');
-
-            todayBox.innerHTML = html;
-        }
-
-        function renderGrid() {
-            const data = SCHEDULE[current];
+        (async function () {
+            const gridEl = document.getElementById('grid');
+            const todayBox = document.getElementById('todayBox');
+            const todayHint = document.getElementById('todayHint');
+            const weekHint = document.getElementById('weekHint');
+            const chipsEl = document.getElementById('gradeChips');
             const emptyEl = document.getElementById('gridEmpty');
             const wrapEl = document.getElementById('gridWrap');
 
-            if (isEmpty(data)) {
-                gridEl.innerHTML = '';
-                emptyEl.hidden = false;
-                emptyEl.textContent = `${data.name}的课表还没整理出来`;
-                wrapEl.hidden = true;
+            const now = new Date();
+            const dayIdx = now.getDay();
+            const todayIdx = dayIdx >= 1 && dayIdx <= 5 ? dayIdx - 1 : -1;
+
+            weekHint.textContent = `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[dayIdx]}`;
+
+            let DATA;
+            try {
+                DATA = await (await fetch('data/schedule.json', { cache: 'no-store' })).json();
+            } catch (e) {
+                todayBox.innerHTML = '<div class="empty">课表加载失败，稍后再试</div>';
                 return;
             }
-            emptyEl.hidden = true;
-            wrapEl.hidden = false;
 
-            const head = `<thead><tr><th>节次</th>${DAYS.map((d, i) =>
-                `<th class="${i === todayIdx ? 'is-today' : ''}">${d}</th>`).join('')}</tr></thead>`;
+            const DAYS = DATA.days;
+            const PERIODS = DATA.periods;
+            const SCHEDULE = DATA.grades;
 
-            const body = PERIODS.map((p, r) => {
-                const cells = DAYS.map((_, c) => {
-                    const v = (data.rows[r] || [])[c] || '—';
-                    return `<td class="${c === todayIdx ? 'is-today' : ''}">${v}</td>`;
+            todayHint.textContent = todayIdx >= 0 ? DAYS[todayIdx] : '今天休息';
+
+            let current = 'g3';
+
+            function isEmpty(data) { return !data.rows || !data.rows.length; }
+
+            function renderChips() {
+                chipsEl.innerHTML = ['g3', 'g2', 'g1'].filter((k) => SCHEDULE[k]).map((k) => `
+                    <button class="chip${k === current ? ' active' : ''}" type="button" data-grade="${k}">
+                        ${SCHEDULE[k].name}
+                    </button>`).join('');
+                chipsEl.querySelectorAll('.chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        current = c.dataset.grade;
+                        renderChips();
+                        renderAll();
+                    });
+                });
+            }
+
+            function renderToday() {
+                const data = SCHEDULE[current];
+                if (isEmpty(data)) {
+                    todayBox.innerHTML = `<div class="empty">${data.name}的课表还没整理出来<br>有准确版本欢迎投稿</div>`;
+                    return;
+                }
+                if (todayIdx < 0) {
+                    todayBox.innerHTML = '<div class="empty">今天不上课，好好休息</div>';
+                    return;
+                }
+
+                const nowMin = now.getHours() * 60 + now.getMinutes();
+
+                todayBox.innerHTML = PERIODS.map((p, i) => {
+                    const subj = (data.rows[i] || [])[todayIdx] || '—';
+                    const [h, m] = p.time.split(':').map(Number);
+                    const startMin = h * 60 + m;
+                    const endMin = startMin + (p.night ? 40 : 45);
+                    const isNow = nowMin >= startMin && nowMin < endMin;
+                    return `
+                        <div class="today-item${isNow ? ' now' : ''}">
+                            <span class="period-no">${p.no}</span>
+                            <span class="subject">${subj}${p.night ? '<small>晚自习</small>' : ''}</span>
+                            <span class="time">${p.time}</span>
+                        </div>`;
                 }).join('');
-                return `<tr class="${p.night ? 'night' : ''}"><td>${p.no}<br><span style="font-size:10px">${p.time}</span></td>${cells}</tr>`;
-            }).join('');
+            }
 
-            gridEl.innerHTML = head + `<tbody>${body}</tbody>`;
-        }
+            function renderGrid() {
+                const data = SCHEDULE[current];
+                if (isEmpty(data)) {
+                    gridEl.innerHTML = '';
+                    emptyEl.hidden = false;
+                    emptyEl.textContent = `${data.name}的课表还没整理出来`;
+                    wrapEl.hidden = true;
+                    return;
+                }
+                emptyEl.hidden = true;
+                wrapEl.hidden = false;
 
-        function renderAll() {
-            renderToday();
-            renderGrid();
-        }
+                const head = `<thead><tr><th>节次</th>${DAYS.map((d, i) =>
+                    `<th class="${i === todayIdx ? 'is-today' : ''}">${d}</th>`).join('')}</tr></thead>`;
 
-        renderChips();
-        renderAll();
+                const body = PERIODS.map((p, r) => {
+                    const cells = DAYS.map((_, c) => {
+                        const v = (data.rows[r] || [])[c] || '—';
+                        return `<td class="${c === todayIdx ? 'is-today' : ''}">${v}</td>`;
+                    }).join('');
+                    return `<tr class="${p.night ? 'night' : ''}"><td>${p.no}<br><span style="font-size:10px">${p.time}</span></td>${cells}</tr>`;
+                }).join('');
+
+                gridEl.innerHTML = head + `<tbody>${body}</tbody>`;
+            }
+
+            function renderAll() { renderToday(); renderGrid(); }
+
+            renderChips();
+            renderAll();
+        })();
     </script>
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+    </nav>
+
 </body>
 
 </html>

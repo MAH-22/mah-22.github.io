@@ -7,6 +7,7 @@
     <title>ZDYZ Unofficial</title>
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
+    <link rel="stylesheet" href="base.css">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
     <style>
@@ -320,12 +321,15 @@
 
         .tile:active { transform: scale(.97); }
 
-        .tile em {
+        .tile svg {
+            width: 22px;
+            height: 22px;
             display: block;
-            font-size: 19px;
-            font-style: normal;
-            margin-bottom: 7px;
+            margin: 0 auto 7px;
+            color: var(--muted);
         }
+
+        .tile:not(.soon) svg { color: var(--ink); }
 
         .tile.soon { opacity: .45; }
 
@@ -460,6 +464,8 @@
             font-weight: 600;
         }
 
+        body { padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom))); }
+
         @media (prefers-reduced-motion: reduce) {
             .cd-label i { animation: none; }
         }
@@ -533,7 +539,7 @@
         <section>
             <div class="sec-head">
                 <h2>最新通知</h2>
-                <a href="#">全部 →</a>
+                <a href="notices.html">全部 →</a>
             </div>
             <ul id="newsList"></ul>
         </section>
@@ -543,10 +549,10 @@
                 <h2>去看看</h2>
             </div>
             <div class="grid">
-                <a class="tile" href="timetable.html"><em>📅</em>课表</a>
-                <a class="tile" href="materials.html"><em>📚</em>资料</a>
-                <a class="tile" href="lost.html"><em>🔍</em>失物</a>
-                <button class="tile" id="submitTile" type="button"><em>✉️</em>投稿</button>
+                <a class="tile" href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+                <a class="tile" href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+                <a class="tile" href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+                <button class="tile" id="submitTile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>投稿</button>
             </div>
         </section>
 
@@ -582,24 +588,8 @@
             termStart: '2026-09-01T08:00:00+08:00'
         };
 
-        /* ======== 小道消息（未经证实） ======== */
-        const RUMORS = [
-            { text: '据说 1 月 30 号放假，2 月 20 左右开学', src: '班主任群', date: '11-29' },
-            { text: '有老师说今年可能提前一周', src: '贴吧', date: '11-27' },
-            { text: '家长群流传的版本是 1 月 25 号', src: '家长群', date: '11-26' }
-        ];
-
-        /* ======== 占位数据 ======== */
-        const TODAY_ITEMS = [
-            { tag: '调课', text: '周三下午第三四节与周五对调', note: '高二年级', end: '今天' },
-            { tag: '截止', text: '冬季校服征订今晚 22:00 截止', note: '班主任群通知', end: '22:00', warn: true }
-        ];
-
-        const NEWS_ITEMS = [
-            { tag: '教务', text: '关于本学期期末考试安排的通知', note: '教务处 · 11-28' },
-            { tag: '德育', text: '十二月主题班会活动方案', note: '政教处 · 11-27' },
-            { tag: '校园', text: '冬季长跑活动启动仪式通知', note: '体育组 · 11-25' }
-        ];
+        /* ======== 内容来自 data/notices.json ======== */
+        let RUMORS = [], TODAY_ITEMS = [], NEWS_ITEMS = [];
 
         /* ---------- 基础 ---------- */
         const pad = (n) => String(n).padStart(2, '0');
@@ -641,41 +631,41 @@
             c.addEventListener('click', () => setGrade(c.dataset.grade));
         });
 
+        const rumorBox = document.getElementById('rumorBox');
+        const rumorBtn = document.getElementById('rumorBtn');
+        const rumorList = document.getElementById('rumorList');
+        let rumorOpen = false;
+
+        rumorBtn.addEventListener('click', () => {
+            rumorOpen = !rumorOpen;
+            rumorBtn.setAttribute('aria-expanded', rumorOpen ? 'true' : 'false');
+            if (rumorOpen) {
+                rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+            } else {
+                rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+                requestAnimationFrame(() => { rumorList.style.maxHeight = '0px'; });
+            }
+        });
+
+        function renderRumors() {
+            if (hasOfficial || !RUMORS.length) {
+                rumorBox.hidden = true;
+                return;
+            }
+            rumorBox.hidden = false;
+            document.getElementById('rumorCount').textContent = RUMORS.length;
+            rumorList.innerHTML = RUMORS.map((r) => `
+                <li class="rumor">
+                    <span class="src">${r.src}</span>
+                    <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
+                </li>`).join('') +
+                '<li class="rumor-note">以上均未经证实，仅供参考</li>';
+        }
+
         if (!hasOfficial) {
             // 官方没消息
             cdName.textContent = '放假安排';
             cdPending.hidden = false;
-
-            if (RUMORS.length) {
-                const box = document.getElementById('rumorBox');
-                const btn = document.getElementById('rumorBtn');
-                const list = document.getElementById('rumorList');
-
-                box.hidden = false;
-                document.getElementById('rumorCount').textContent = RUMORS.length;
-                list.innerHTML = RUMORS.map((r) => `
-                    <li class="rumor">
-                        <span class="src">${r.src}</span>
-                        <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
-                    </li>`).join('') +
-                    '<li class="rumor-note">以上均未经证实，仅供参考</li>';
-
-                let open = false;
-                btn.addEventListener('click', () => {
-                    open = !open;
-                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-                    if (open) {
-                        list.style.maxHeight = list.scrollHeight + 'px';
-                    } else {
-                        // 先固定当前高度再加 0，收起才有过渡
-                        list.style.maxHeight = list.scrollHeight + 'px';
-                        requestAnimationFrame(() => {
-                            list.style.maxHeight = '0px';
-                        });
-                    }
-                });
-            }
         } else {
             // 官方已通知
             cdName.textContent = `距离${CONFIG.holidayName}`;
@@ -716,8 +706,29 @@
                     ${it.end ? `<span class="end">${it.end}</span>` : ''}
                 </li>`).join('');
         }
-        renderList(document.getElementById('todayList'), TODAY_ITEMS);
-        renderList(document.getElementById('newsList'), NEWS_ITEMS);
+        function renderAll() {
+            renderList(document.getElementById('todayList'), TODAY_ITEMS);
+            renderList(document.getElementById('newsList'), NEWS_ITEMS);
+        }
+
+        fetch('data/notices.json', { cache: 'no-store' })
+            .then((r) => r.json())
+            .then((data) => {
+                TODAY_ITEMS = data.today || [];
+                NEWS_ITEMS = (data.news || []).slice(0, 3).map((n) => ({
+                    tag: n.tag,
+                    text: n.title,
+                    note: `${n.source} · ${n.date}`,
+                    end: ''
+                }));
+                RUMORS = data.rumors || [];
+                renderAll();
+                renderRumors();
+            })
+            .catch(() => {
+                document.getElementById('todayList').innerHTML =
+                    '<li class="row"><span class="txt">内容加载失败，稍后再试</span></li>';
+            });
 
         /* ---------- 投稿弹窗 ---------- */
         const SUBMIT_MAIL = 'suyulin1596@gmail.com';
@@ -756,6 +767,13 @@
             location.href = `mailto:${SUBMIT_MAIL}?subject=${subject}&body=${body}`;
         });
     </script>
+    <nav class="tabbar">
+        <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+    </nav>
+
 </body>
 
 </html>
