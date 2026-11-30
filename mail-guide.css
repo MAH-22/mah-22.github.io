@@ -116,7 +116,7 @@
     background: var(--bg-soft);
     padding: 18px 16px 20px;
     border: 1px solid var(--line);
-    overflow: hidden;
+    overflow: visible;
 }
 
 .mg-card {
@@ -344,4 +344,186 @@
     .mg-hot::after,
     .mg-press,
     .mg-typing { animation: none; }
+}
+
+/* ---------- 统一的点击指示：圆点扩散 ---------- */
+.mg-target { position: relative; }
+
+.mg-tap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    animation: mg-tap 1.8s ease-out infinite;
+}
+
+.mg-tap.sm { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+
+@keyframes mg-tap {
+    0% { transform: scale(.2); opacity: .5; }
+    70% { transform: scale(2); opacity: 0; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* 统一线性图标 */
+.mg-ico {
+    width: 18px;
+    height: 18px;
+    display: block;
+    color: currentColor;
+}
+
+.mg-app i .mg-ico { width: 20px; height: 20px; }
+
+.mg-app.hot i {
+    background: var(--card);
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+}
+
+/* 应用商店 */
+.mg-store {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: var(--shadow-1);
+}
+
+.mg-store-head {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: .06em;
+}
+
+.mg-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-soft);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--ink);
+}
+
+.mg-search .mg-ico { color: var(--muted); }
+
+.mg-store-app {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.mg-appicon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+}
+
+.mg-store-name {
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.35;
+    flex: 1 1 auto;
+}
+
+.mg-store-name em {
+    display: block;
+    font-style: normal;
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.mg-get {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 5px 14px;
+}
+
+/* QQ 登录页 */
+.mg-login {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 14px 16px;
+    text-align: center;
+    box-shadow: var(--shadow-1);
+}
+
+.mg-login-logo {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 8px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+}
+
+.mg-login-logo .mg-ico { width: 24px; height: 24px; }
+
+.mg-login-title { font-size: 13px; font-weight: 600; }
+.mg-login-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+.mg-login-row {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 16px;
+}
+
+.mg-login-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.mg-login-btn i {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bg-soft);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.mg-login-btn.hot i {
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    background: var(--card);
+}
+
+/* 兼容旧的脉冲类，避免残留 */
+.mg-hot { box-shadow: none; }
+.mg-press { animation: none; }
+
+/* 深色按钮上用浅色涟漪，才看得清 */
+.mg-btn.solid .mg-tap,
+.mg-get .mg-tap {
+    background: #ffffff;
 }

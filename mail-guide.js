@@ -7,10 +7,22 @@
     var cfg = {};
     var root = null;
 
+    /* 统一风格的线性图标 */
+    var I = {
+        mail: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>',
+        search: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>',
+        store: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg>',
+        chat: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z"/></svg>',
+        user: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M5.5 19.2c1.2-3.2 3.6-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/></svg>',
+        send: '<svg class="mg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.8 10.4l6.3 2.6 2.6 6.3z"/></svg>'
+    };
+
+    var TAP = '<span class="mg-tap"></span>';
+
     var STEPS = [
         {
             title: '点「准备完毕」',
-            desc: '先把收件人、主题和正文都填好。',
+            desc: '收件人、主题和正文会自动填好。',
             html:
                 '<div class="mg-phone"><div class="mg-card">' +
                 '<b>用邮箱投稿</b>' +
@@ -18,20 +30,46 @@
                 '<div class="mg-addr">' + MAIL + '</div>' +
                 '<div class="mg-actions">' +
                 '<span class="mg-btn ghost">再想想</span>' +
-                '<span class="mg-btn solid mg-hot">准备完毕</span>' +
+                '<span class="mg-btn solid mg-target">准备完毕' + TAP + '</span>' +
                 '</div></div></div>'
         },
         {
-            title: '选 QQ 邮箱',
+            title: '选「QQ 邮箱」',
             desc: '系统会问用什么打开，选第一个「通过邮件发送」。',
             html:
                 '<div class="mg-phone"><div class="mg-sheet">' +
                 '<div class="mg-sheet-title">打开方式</div>' +
                 '<div class="mg-apps">' +
-                '<div class="mg-app hot"><i class="mg-hot">✉</i><b>QQ 邮箱</b><span>通过邮件发送</span></div>' +
-                '<div class="mg-app"><i>✉</i><b>QQ 邮箱</b><span>保存到记事本</span></div>' +
-                '<div class="mg-app"><i>G</i><b>Gmail</b></div>' +
-                '<div class="mg-app"><i>✉</i><b>邮件</b></div>' +
+                '<div class="mg-app hot"><i class="mg-target">' + I.mail + TAP + '</i><b>QQ 邮箱</b><span>通过邮件发送</span></div>' +
+                '<div class="mg-app"><i>' + I.mail + '</i><b>QQ 邮箱</b><span>保存到记事本</span></div>' +
+                '<div class="mg-app"><i>' + I.mail + '</i><b>Gmail</b></div>' +
+                '<div class="mg-app"><i>' + I.mail + '</i><b>邮件</b></div>' +
+                '</div></div></div>'
+        },
+        {
+            title: '没装就先下一个',
+            desc: '应用商店搜「QQ 邮箱」，装上再回来点一次。已经装了可以跳过。',
+            html:
+                '<div class="mg-phone"><div class="mg-store">' +
+                '<div class="mg-store-head">应用商店</div>' +
+                '<div class="mg-search">' + I.search + 'QQ 邮箱</div>' +
+                '<div class="mg-store-app">' +
+                '<span class="mg-appicon">' + I.store + '</span>' +
+                '<span class="mg-store-name">QQ 邮箱<em>邮件 · 免费</em></span>' +
+                '<span class="mg-get mg-target">获取' + TAP + '</span>' +
+                '</div></div></div>'
+        },
+        {
+            title: '用 QQ 登录',
+            desc: '打开 QQ 邮箱后，点右下角「QQ 登录」，用你的 QQ 号登进去。',
+            html:
+                '<div class="mg-phone"><div class="mg-login">' +
+                '<div class="mg-login-logo">' + I.mail + '</div>' +
+                '<div class="mg-login-title">QQ 邮箱</div>' +
+                '<div class="mg-login-sub">登录后就能收发邮件</div>' +
+                '<div class="mg-login-row">' +
+                '<span class="mg-login-btn"><i>' + I.chat + '</i>微信登录</span>' +
+                '<span class="mg-login-btn hot"><i class="mg-target">' + I.user + TAP + '</i>QQ 登录</span>' +
                 '</div></div></div>'
         },
         {
@@ -39,10 +77,11 @@
             desc: '内容已经填好，看完点右上角「发送」就投过来了。',
             html:
                 '<div class="mg-phone"><div class="mg-compose">' +
-                '<div class="mg-comp-head"><span>取消</span><b>写邮件</b><span class="mg-send mg-hot">发送</span></div>' +
+                '<div class="mg-comp-head"><span>取消</span><b>写邮件</b>' +
+                '<span class="mg-send mg-target">发送' + TAP + '</span></div>' +
                 '<div class="mg-field"><label>收件人</label><span>' + MAIL + '</span></div>' +
-                '<div class="mg-field"><label>主题</label><span class="mg-typing">ZDYZ Unofficial 投稿</span></div>' +
-                '<div class="mg-body mg-typing">（写在这里）\n\n——\n投稿人（可匿名）：</div>' +
+                '<div class="mg-field"><label>主题</label><span>ZDYZ Unofficial 投稿</span></div>' +
+                '<div class="mg-body">（写在这里）\n\n——\n投稿人（可匿名）：</div>' +
                 '</div></div>'
         }
     ];
