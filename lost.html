@@ -116,6 +116,16 @@
                 return;
             }
 
+            if (!ITEMS.length) {
+                listEl.innerHTML = '';          // 清掉骨架
+                tabsEl.hidden = true;
+                countEl.textContent = '';
+                emptyEl.hidden = false;
+                emptyEl.innerHTML = '失物信息待补充<br>有要找的、捡到的都可以发邮件';
+                bindMail();
+                return;
+            }
+
             const FILTERS = ['全部', '寻找', '拾到'];
             let current = '全部';
 
@@ -187,15 +197,18 @@
                 }).join('');
             }
 
+            bindMail();
             renderTabs();
             renderList();
 
-            const subject = encodeURIComponent('失物投稿');
-            const body = encodeURIComponent(
-                '类型（寻找/拾到）：\n物品：\n地点：\n时间：\n联系方式：\n\n（可附照片链接）'
-            );
-            document.getElementById('mailBtn').href =
-                `mailto:suyulin1596@gmail.com?subject=${subject}&body=${body}`;
+            function bindMail() {
+                const subject = encodeURIComponent('失物投稿');
+                const body = encodeURIComponent(
+                    '类型（寻找/拾到）：\n物品：\n地点：\n时间：\n联系方式：\n\n（可附照片链接）'
+                );
+                document.getElementById('mailBtn').href =
+                    `mailto:suyulin1596@gmail.com?subject=${subject}&body=${body}`;
+            }
         })();
     </script>
     <nav class="tabbar">

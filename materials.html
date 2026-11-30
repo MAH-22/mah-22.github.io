@@ -97,6 +97,15 @@
                 return;
             }
 
+            if (!MATERIALS.length) {
+                listEl.innerHTML = '';          // 清掉骨架
+                filtersEl.hidden = true;
+                countEl.textContent = '';
+                emptyEl.hidden = false;
+                emptyEl.innerHTML = '资料还在补，先空着<br>有卷子讲义欢迎投稿';
+                return;
+            }
+
             const SUBJECTS = ['全部', ...new Set(MATERIALS.map((m) => m.subject))];
             let current = '全部';
 

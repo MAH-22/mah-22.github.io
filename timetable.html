@@ -418,12 +418,14 @@
                 if (!cls || !cls.rows || !cls.rows.length) {
                     gridEl.innerHTML = '';
                     gridWrap.hidden = true;
+                    document.querySelector('.legend').hidden = true;
                     emptyEl.hidden = false;
-                    emptyEl.innerHTML = `${cls ? cls.name : '这个班'}的课表还没整理出来<br>有准确版本欢迎投稿`;
+                    emptyEl.innerHTML = `${cls ? cls.name : '这个班'} · 暂未得到信息<br>有准确版本欢迎投稿`;
                     return;
                 }
                 emptyEl.hidden = true;
                 gridWrap.hidden = false;
+                document.querySelector('.legend').hidden = false;
 
                 const head = `<thead><tr><th>节次</th>${DAYS.map((d, i) =>
                     `<th class="${i === todayIdx ? 'is-today' : ''}">${d}</th>`).join('')}</tr></thead>`;
@@ -441,7 +443,7 @@
 
             if (!CLASSES.length) {
                 emptyEl.hidden = false;
-                emptyEl.textContent = '还没有录入任何班级';
+                emptyEl.textContent = '暂未得到课表信息';
                 return;
             }
 
