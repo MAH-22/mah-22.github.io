@@ -200,7 +200,11 @@
 
         .rumor-btn:hover { border-color: var(--warn); color: var(--warn); }
         .rumor-btn b { color: var(--warn); font-weight: 600; }
-        .rumor-btn .chev { transition: transform .22s cubic-bezier(.5, 0, .25, 1); }
+        .rumor-btn .chev {
+            width: 14px;
+            height: 14px;
+            transition: transform .22s cubic-bezier(.5, 0, .25, 1);
+        }
         .rumor-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
         .rumor-list {
@@ -497,15 +501,15 @@
                 <div class="chips" id="gradeChips" role="tablist" aria-label="年级"></div>
             </div>
 
-            <div id="cdLive" hidden>
-                <div class="cd-nums">
-                    <span class="big" id="cdDay">--</span><span class="unit">天</span>
-                    <span class="big" id="cdHour">--</span><span class="unit">小时</span>
-                </div>
-                <div class="cd-sub" id="cdSub">——</div>
-            </div>
-
             <div id="paneG3">
+                <div id="cdLive" hidden>
+                    <div class="cd-nums">
+                        <span class="big" id="cdDay">--</span><span class="unit">天</span>
+                        <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+                    </div>
+                    <div class="cd-sub" id="cdSub">——</div>
+                </div>
+
                 <div id="cdPending" hidden>
                     <p class="cd-pending">未得到放假通知</p>
                     <p class="cd-sub">有确切消息会第一时间更新</p>
@@ -515,20 +519,23 @@
                 <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
                     aria-controls="rumorList">
                     <span>小道消息 · <b id="rumorCount">0</b> 条</span>
-                    <span class="chev">⌄</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
                 </button>
                     <ul class="rumor-list" id="rumorList"></ul>
                 </div>
             </div>
 
             <div id="paneG1" hidden>
-                <p class="cd-pending">没有人脉～</p>
-                <p class="cd-sub">高一的放假消息暂时没渠道，有了会补上</p>
+                <p class="cd-pending">暂无消息</p>
+                <p class="cd-sub">高一的放假安排还没拿到，有了会补上</p>
             </div>
 
             <div id="paneG2" hidden>
-                <p class="cd-pending">没有人脉～</p>
-                <p class="cd-sub">高二的放假消息暂时没渠道，有了会补上</p>
+                <p class="cd-pending">暂无消息</p>
+                <p class="cd-sub">高二的放假安排还没拿到，有了会补上</p>
             </div>
         </div>
 
@@ -677,8 +684,8 @@
             }
 
             function applyGrade() {
-                if (hasOfficial) return;
                 Object.keys(panes).forEach((k) => { panes[k].hidden = k !== currentGrade; });
+                if (currentGrade !== 'g3') cdName.textContent = '放假安排';
             }
 
             /* ---------- 小道消息 ---------- */
@@ -719,7 +726,6 @@
                 cdPending.hidden = false;
             } else {
                 cdLive.hidden = false;
-                document.getElementById('gradeChips').hidden = true;
 
                 const startTs = new Date(cfg.holidayStart).getTime();
                 const backTs = cfg.returnAt ? new Date(cfg.returnAt).getTime() : 0;
@@ -730,9 +736,11 @@
                     const back = backTs && nowTs < backTs;
 
                     const target = onBreak ? backTs : startTs;
-                    cdName.textContent = onBreak
-                        ? (back ? '距离返校' : `已经${cfg.holidayName}`)
-                        : `距离${cfg.holidayName}`;
+                    if (currentGrade === 'g3') {
+                        cdName.textContent = onBreak
+                            ? (back ? '距离返校' : `已经${cfg.holidayName}`)
+                            : `距离${cfg.holidayName}`;
+                    }
 
                     const diff = target - nowTs;
                     if (diff <= 0) {

@@ -52,8 +52,9 @@
 
         .notice-head .chev {
             flex: 0 0 auto;
+            width: 15px;
+            height: 15px;
             color: var(--muted);
-            font-size: 12px;
             transition: transform .22s cubic-bezier(.33, 1, .68, 1);
         }
 
@@ -151,9 +152,15 @@
                             <span class="tag">${n.tag}</span>
                             <span class="body">
                                 <span class="title">${n.title}</span>
-                                <span class="meta"><span>${n.source}</span><span>${n.date}</span></span>
+                                <span class="meta">
+                                    ${n.grade ? `<span class="tag mute">${n.grade}</span>` : ''}
+                                    <span>${n.source}</span><span>${n.date}</span>
+                                </span>
                             </span>
-                            <span class="chev">⌄</span>
+                            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
                         </button>
                         <div class="notice-body">
                             <p>${n.summary || '暂无摘要'}</p>
