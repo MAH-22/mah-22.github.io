@@ -1,0 +1,70 @@
+/* 页面切换过渡：以底部导航的顺序决定方向
+   退场：内容模糊 + 淡出 + 向切换方向滑走，结束后再跳转
+   入场：新页面从这里反向滑入 */
+(function () {
+    var root = document.documentElement;
+    var ORDER = ['index.html', 'timetable.html', 'materials.html', 'lost.html'];
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function currentFile() {
+        var f = location.pathname.split('/').pop();
+        return f || 'index.html';
+    }
+
+    /* ---------- 入场 ---------- */
+    try {
+        var dir = sessionStorage.getItem('navDir');
+        if (dir && !reduce) {
+            root.style.setProperty('--dir', dir);
+            root.classList.add('page-enter');
+            sessionStorage.removeItem('navDir');
+            window.addEventListener('animationend', function (e) {
+                if (e.target === document.querySelector('.wrap')) {
+                    root.classList.remove('page-enter');
+                    root.style.removeProperty('--dir');
+                }
+            });
+            // 兜底，防止动画事件丢失
+            setTimeout(function () {
+                root.classList.remove('page-enter');
+                root.style.removeProperty('--dir');
+            }, 600);
+        }
+    } catch (e) { /* 隐私模式下 storage 可能不可用，直接不播 */ }
+
+    /* ---------- 退场 ---------- */
+    function leave(href) {
+        var from = ORDER.indexOf(currentFile());
+        var to = ORDER.indexOf(href.split('/').pop());
+        var dir = (to >= from) ? 1 : -1;
+
+        try { sessionStorage.setItem('navDir', dir); } catch (e) {}
+
+        var wrap = document.querySelector('.wrap');
+        if (reduce || !wrap) { location.href = href; return; }
+
+        root.style.setProperty('--dir', dir);
+        root.classList.add('page-exit');
+
+        var done = false;
+        function go() {
+            if (done) return;
+            done = true;
+            location.href = href;
+        }
+        wrap.addEventListener('animationend', go, { once: true });
+        setTimeout(go, 420);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.tabbar a').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href');
+                if (ORDER.indexOf(href) < 0) return;          // 外链不拦
+                if (href === currentFile()) { e.preventDefault(); return; }  // 当前页不跳
+                e.preventDefault();
+                leave(href);
+            });
+        });
+    });
+})();
