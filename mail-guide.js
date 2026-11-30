@@ -22,7 +22,7 @@
     var STEPS = [
         {
             title: '先看一下会发生什么',
-            desc: '点完「打开邮箱」，手机会问用什么打开。下面 5 步按顺序演示，照着点就行。',
+            desc: '点完「打开邮箱」，手机会问用什么打开。下面 5 步按顺序演示，照着点就行；看完点最后一步的「打开邮箱」就真跳过去了。',
             html:
                 '<div class="mg-phone"><div class="mg-flow">' +
                 '<span class="mg-flow-item">本站 · 准备完毕</span>' +
@@ -130,11 +130,11 @@
         });
 
         el.querySelector('#mgPrev').addEventListener('click', function () {
-            if (step > 0) { step--; paint(); }
+            if (step > 0) { step--; paint(-1); }
         });
 
         el.querySelector('#mgNext').addEventListener('click', function () {
-            if (step < STEPS.length - 1) { step++; paint(); }
+            if (step < STEPS.length - 1) { step++; paint(1); }
             else { send(); }
         });
 
@@ -156,23 +156,51 @@
     function onKey(e) {
         if (!root || root.hidden) return;
         if (e.key === 'Escape') close();
-        if (e.key === 'ArrowRight') { if (step < STEPS.length - 1) { step++; paint(); } }
-        if (e.key === 'ArrowLeft') { if (step > 0) { step--; paint(); } }
+        if (e.key === 'ArrowRight') { if (step < STEPS.length - 1) { step++; paint(1); } }
+        if (e.key === 'ArrowLeft') { if (step > 0) { step--; paint(-1); } }
     }
 
-    function paint() {
+    var timer = null;
+
+    function paint(dir) {
         var s = STEPS[step];
+        var stage = root.querySelector('.mg-stage');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var canAnim = !reduce && typeof stage.animate === 'function';
+        var html = '<p class="mg-caption">' + esc(s.title) + '<small>' + esc(s.desc) + '</small></p>' + s.html;
 
         root.querySelectorAll('.mg-progress i').forEach(function (i, idx) {
             i.classList.toggle('on', idx <= step);
         });
 
-        var stage = root.querySelector('.mg-stage');
-        stage.innerHTML =
-            '<p class="mg-caption">' + esc(s.title) + '<small>' + esc(s.desc) + '</small></p>' + s.html;
-
         root.querySelector('#mgPrev').disabled = step === 0;
         root.querySelector('#mgNext').textContent = step === STEPS.length - 1 ? '打开邮箱' : '下一步';
+
+        clearTimeout(timer);
+
+        function swap() {
+            stage.getAnimations().forEach(function (a) { a.cancel(); });
+            stage.innerHTML = html;
+            if (canAnim) {
+                stage.animate([
+                    { opacity: 0, transform: 'translateX(' + (dir < 0 ? -10 : 10) + 'px)' },
+                    { opacity: 1, transform: 'none' }
+                ], { duration: 220, easing: 'cubic-bezier(.33,1,.68,1)' });
+            }
+        }
+
+        if (canAnim && stage.dataset.painted === '1' && dir) {
+            stage.getAnimations().forEach(function (a) { a.cancel(); });
+            stage.animate([
+                { opacity: 1, transform: 'none' },
+                { opacity: 0, transform: 'translateX(' + (dir < 0 ? 8 : -8) + 'px)' }
+            ], { duration: 110, easing: 'ease-in', fill: 'forwards' });
+            timer = setTimeout(swap, 115);
+        } else {
+            swap();
+        }
+
+        stage.dataset.painted = '1';
     }
 
     function send() {
@@ -187,7 +215,9 @@
         if (!root) build();
         root.hidden = false;
         document.body.style.overflow = 'hidden';
-        paint();
+        var stage = root.querySelector('.mg-stage');
+        stage.dataset.painted = '';
+        paint(0);
         requestAnimationFrame(function () { root.classList.add('show'); });
     }
 
