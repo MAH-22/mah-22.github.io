@@ -641,3 +641,8 @@
 .mg-acct .mg-tap {
     left: 23px;
 }
+
+/* 步骤切换时高度平滑变化 */
+.mg-stage {
+    transition: height .24s var(--ease-out);
+}

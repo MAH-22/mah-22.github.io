@@ -21,8 +21,8 @@
 
     var STEPS = [
         {
-            title: '先看一下会发生什么',
-            desc: '点完「打开邮箱」，手机会问用什么打开。下面 5 步按顺序演示，照着点就行；看完点最后一步的「打开邮箱」就真跳过去了。',
+            title: '五步把邮件发出去',
+            desc: '点右下角「下一步」往后翻，一共 5 步。到最后一步，同一个位置会变成「打开邮箱」，点它才真正跳转。',
             html:
                 '<div class="mg-phone"><div class="mg-flow">' +
                 '<span class="mg-flow-item">本站 · 准备完毕</span>' +
@@ -161,6 +161,7 @@
     }
 
     var timer = null;
+    var heightTimer = null;
 
     function paint(dir) {
         var s = STEPS[step];
@@ -178,14 +179,39 @@
 
         clearTimeout(timer);
 
+        function finishHeight() {
+            stage.style.height = '';
+            stage.style.overflow = '';
+        }
+
         function swap() {
             stage.getAnimations().forEach(function (a) { a.cancel(); });
+
+            // 高度：先锁住旧高度（强制重排让它生效），换完内容再过渡到新高度
+            var from = stage.offsetHeight;
+            stage.style.overflow = 'hidden';
+            stage.style.height = from + 'px';
+            void stage.offsetHeight;
+
             stage.innerHTML = html;
+
             if (canAnim) {
+                // 量出内容自然高度：先放开再锁回去，否则 scrollHeight 会被旧高度撑住
+                stage.style.height = 'auto';
+                var to = stage.offsetHeight;
+                stage.style.height = from + 'px';
+                void stage.offsetHeight;
+                stage.style.height = to + 'px';
+
                 stage.animate([
                     { opacity: 0, transform: 'translateX(' + (dir < 0 ? -10 : 10) + 'px)' },
                     { opacity: 1, transform: 'none' }
                 ], { duration: 220, easing: 'cubic-bezier(.33,1,.68,1)' });
+
+                clearTimeout(heightTimer);
+                heightTimer = setTimeout(finishHeight, 280);
+            } else {
+                finishHeight();
             }
         }
 
