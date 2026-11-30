@@ -26,16 +26,58 @@
 
         .item.resolved .title { text-decoration: line-through; }
 
-        .thumb {
-            flex: 0 0 auto;
-            width: 56px;
-            height: 56px;
-            border-radius: var(--radius-sm);
-            background-size: cover;
-            background-position: center;
-            background-color: var(--bg-soft);
-            border: 1px solid var(--line);
+        /* 图片：点开才加载 */
+        .gal {
+            margin-top: 8px;
+        }
+
+        .gal-btn {
+            font: inherit;
+            font-size: 12px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 0;
+            border-radius: var(--radius-pill);
+            padding: 5px 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .gal-btn svg { width: 13px; height: 13px; }
+
+        .gal-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .gal-box a {
             display: block;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--bg-soft);
+            aspect-ratio: 4 / 3;
+        }
+
+        .gal-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transition: opacity .25s;
+        }
+
+        .gal-box img.on { opacity: 1; }
+
+        .note {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            color: var(--warn);
         }
 
         .item .body { flex: 1 1 auto; min-width: 0; }
@@ -165,6 +207,58 @@
                 return daysAgo(item.date) <= KEEP_DAYS;
             }
 
+            const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/>' +
+                '<path d="m4.5 17 4.8-4.4 3.4 3 2.6-2.2L19.5 17"/></svg>';
+
+            function pics(item) {
+                const list = (item.imgs && item.imgs.length) ? item.imgs : (item.img ? [item.img] : []);
+                if (!list.length) return '';
+                return '<div class="gal" data-gal data-imgs=\'' + JSON.stringify(list).replace(/'/g, '&#39;') + '\'>' +
+                    '<button class="gal-btn" type="button" aria-expanded="false">' +
+                    IMG_ICON + '<span class="gal-label">查看图片 · ' + list.length + ' 张</span></button>' +
+                    '<div class="gal-box" hidden></div></div>';
+            }
+
+            /* 展开时才创建 img，没点开的图片一张都不下载 */
+            function expandGallery(btn) {
+                const gal = btn.closest('[data-gal]');
+                const box = gal.querySelector('.gal-box');
+                const open = btn.getAttribute('aria-expanded') === 'true';
+
+                const label = btn.querySelector('.gal-label');
+                const total = JSON.parse(gal.dataset.imgs || '[]').length;
+
+                if (open) {
+                    box.hidden = true;
+                    btn.setAttribute('aria-expanded', 'false');
+                    label.textContent = '查看图片 · ' + total + ' 张';
+                    return;
+                }
+
+                if (!box.children.length) {
+                    const imgs = JSON.parse(gal.dataset.imgs || '[]');
+                    imgs.forEach((src) => {
+                        const a = document.createElement('a');
+                        a.href = src;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        const img = document.createElement('img');
+                        img.alt = '投稿图片';
+                        img.loading = 'lazy';
+                        img.addEventListener('load', () => img.classList.add('on'));
+                        img.src = src;
+                        a.appendChild(img);
+                        box.appendChild(a);
+                    });
+                }
+
+                box.hidden = false;
+                btn.setAttribute('aria-expanded', 'true');
+                label.textContent = '收起图片';
+            }
+
             function renderList() {
                 const items = ITEMS
                     .filter(fresh)
@@ -182,8 +276,6 @@
                     return `
                     <li style="--i:${idx}">
                         <div class="item${resolved ? ' resolved' : ''}">
-                            ${i.img ? `<a class="thumb" href="${i.img}" target="_blank" rel="noopener"
-                                style="background-image:url('${i.img}')" aria-label="查看图片"></a>` : ''}
                             <span class="tag ${tagCls}">${i.kind}</span>
                             <span class="body">
                                 <span class="title">${i.title}</span>
@@ -193,11 +285,18 @@
                                     <span>${i.status}</span>
                                 </span>
                                 <span class="contact">联系方式：${i.contact}</span>
+                                ${i.note ? `<span class="note">${i.note}</span>` : ''}
+                                ${pics(i)}
                             </span>
                         </div>
                     </li>`;
                 }).join('');
             }
+
+            listEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('.gal-btn');
+                if (btn) expandGallery(btn);
+            });
 
             bindMail();
             renderTabs();
