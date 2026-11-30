@@ -140,6 +140,80 @@
             color: var(--muted);
         }
 
+        .cd-pending {
+            margin-top: 12px;
+            font-size: clamp(24px, 6.6vw, 32px);
+            font-weight: 600;
+            letter-spacing: -.02em;
+        }
+
+        .rumor-btn {
+            margin-top: 16px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 13px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+
+        .rumor-btn:hover { border-color: var(--warn); color: var(--warn); }
+        .rumor-btn b { color: var(--warn); font-weight: 600; }
+        .rumor-btn .chev { transition: transform .22s cubic-bezier(.5, 0, .25, 1); }
+        .rumor-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+        .rumor-list {
+            list-style: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .3s cubic-bezier(.5, 0, .25, 1);
+        }
+
+        .rumor-list.open { max-height: 460px; }
+
+        .rumor {
+            display: flex;
+            gap: 10px;
+            padding: 11px 2px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .rumor:last-child { border-bottom: 0; }
+
+        .rumor .src {
+            flex: 0 0 auto;
+            align-self: flex-start;
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: rgba(217, 119, 6, .12);
+            color: var(--warn);
+            white-space: nowrap;
+        }
+
+        .rumor .body small {
+            display: block;
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .rumor-note {
+            font-size: 11px;
+            color: var(--muted);
+            padding: 8px 2px 2px;
+        }
+
         /* ---------- 区块 ---------- */
         section { margin-bottom: 22px; }
 
@@ -252,12 +326,29 @@
         </header>
 
         <div class="countdown">
-            <div class="cd-label"><i></i><span id="cdName">距离放寒假</span></div>
-            <div class="cd-nums">
-                <span class="big" id="cdDay">--</span><span class="unit">天</span>
-                <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+            <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
+
+            <div id="cdLive" hidden>
+                <div class="cd-nums">
+                    <span class="big" id="cdDay">--</span><span class="unit">天</span>
+                    <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+                </div>
+                <div class="cd-sub" id="cdSub">——</div>
             </div>
-            <div class="cd-sub" id="cdSub">——</div>
+
+            <div id="cdPending" hidden>
+                <p class="cd-pending">未得到放假通知</p>
+                <p class="cd-sub">有确切消息会第一时间更新</p>
+            </div>
+
+            <div id="rumorBox" hidden>
+                <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
+                    aria-controls="rumorList">
+                    <span>小道消息 · <b id="rumorCount">0</b> 条</span>
+                    <span class="chev">⌄</span>
+                </button>
+                <ul class="rumor-list" id="rumorList"></ul>
+            </div>
         </div>
 
         <section>
@@ -294,69 +385,110 @@
     </div>
 
     <script>
-        /* ======== 改这里：放假时间 ======== */
+        /* ======== 改这里 ======== */
         const CONFIG = {
             holidayName: '放寒假',
-            holidayStart: '2027-01-30T08:00:00+08:00',
-            termStart: '2026-09-01T08:00:00+08:00'   // 用于算第几周，可留空
+            // 官方通知出来前留空 —— 空着就显示「未得到放假通知」
+            holidayStart: '',
+            termStart: '2026-09-01T08:00:00+08:00'
         };
 
-        /* ======== 占位数据，以后换成 notices.json ======== */
+        /* ======== 小道消息（未经证实） ======== */
+        const RUMORS = [
+            { text: '据说 1 月 30 号放假，2 月 20 左右开学', src: '班主任群', date: '11-29' },
+            { text: '有老师说今年可能提前一周', src: '贴吧', date: '11-27' },
+            { text: '家长群流传的版本是 1 月 25 号', src: '家长群', date: '11-26' }
+        ];
+
+        /* ======== 占位数据 ======== */
         const TODAY_ITEMS = [
             { tag: '调课', text: '周三下午第三四节与周五对调', note: '高二年级', end: '今天' },
             { tag: '截止', text: '冬季校服征订今晚 22:00 截止', note: '班主任群通知', end: '22:00', warn: true }
         ];
 
         const NEWS_ITEMS = [
-            { tag: '教务', text: '关于本学期期末考试安排的通知', note: '教务处 · 11-28', end: '' },
-            { tag: '德育', text: '十二月主题班会活动方案', note: '政教处 · 11-27', end: '' },
-            { tag: '校园', text: '冬季长跑活动启动仪式通知', note: '体育组 · 11-25', end: '' }
+            { tag: '教务', text: '关于本学期期末考试安排的通知', note: '教务处 · 11-28' },
+            { tag: '德育', text: '十二月主题班会活动方案', note: '政教处 · 11-27' },
+            { tag: '校园', text: '冬季长跑活动启动仪式通知', note: '体育组 · 11-25' }
         ];
 
-        /* ---------- 日期与周次 ---------- */
+        /* ---------- 基础 ---------- */
         const pad = (n) => String(n).padStart(2, '0');
         const now = new Date();
 
         document.getElementById('today').textContent =
             `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[now.getDay()]}`;
 
+        let weekText = '';
         if (CONFIG.termStart) {
             const days = Math.floor((now - new Date(CONFIG.termStart)) / 86400000);
-            if (days >= 0) {
-                document.getElementById('cdSub').textContent = `本学期第 ${Math.floor(days / 7) + 1} 周`;
-            }
+            if (days >= 0) weekText = `本学期第 ${Math.floor(days / 7) + 1} 周`;
         }
 
-        /* ---------- 倒计时 ---------- */
-        const target = new Date(CONFIG.holidayStart).getTime();
+        /* ---------- 放假状态 ---------- */
         const cdName = document.getElementById('cdName');
+        const cdLive = document.getElementById('cdLive');
+        const cdPending = document.getElementById('cdPending');
         const cdDay = document.getElementById('cdDay');
         const cdHour = document.getElementById('cdHour');
         const cdSub = document.getElementById('cdSub');
-        const baseSub = cdSub.textContent;
 
-        cdName.textContent = `距离${CONFIG.holidayName}`;
+        const hasOfficial = !!CONFIG.holidayStart;
 
-        function tick() {
-            const diff = target - Date.now();
-            if (diff <= 0) {
-                cdName.textContent = `${CONFIG.holidayName}啦`;
-                cdDay.textContent = '0';
-                cdHour.textContent = '0';
-                cdSub.textContent = '好好休息';
-                return;
+        if (!hasOfficial) {
+            // 官方没消息
+            cdName.textContent = '放假安排';
+            cdPending.hidden = false;
+
+            if (RUMORS.length) {
+                const box = document.getElementById('rumorBox');
+                const btn = document.getElementById('rumorBtn');
+                const list = document.getElementById('rumorList');
+
+                box.hidden = false;
+                document.getElementById('rumorCount').textContent = RUMORS.length;
+                list.innerHTML = RUMORS.map((r) => `
+                    <li class="rumor">
+                        <span class="src">${r.src}</span>
+                        <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
+                    </li>`).join('') +
+                    '<li class="rumor-note">以上均未经证实，仅供参考</li>';
+
+                btn.addEventListener('click', () => {
+                    const open = list.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
             }
-            const d = Math.floor(diff / 86400000);
-            const h = Math.floor((diff % 86400000) / 3600000);
-            cdDay.textContent = d;
-            cdHour.textContent = pad(h);
-            const m = Math.floor((diff % 3600000) / 60000);
-            cdSub.textContent = `${baseSub ? baseSub + ' · ' : ''}${d} 天 ${pad(h)} 小时 ${pad(m)} 分`;
-        }
-        tick();
-        setInterval(tick, 1000);
+        } else {
+            // 官方已通知
+            cdName.textContent = `距离${CONFIG.holidayName}`;
+            cdLive.hidden = false;
 
-        /* ---------- 渲染列表 ---------- */
+            const target = new Date(CONFIG.holidayStart).getTime();
+
+            const tick = () => {
+                const diff = target - Date.now();
+                if (diff <= 0) {
+                    cdName.textContent = `已经${CONFIG.holidayName}`;
+                    cdDay.textContent = '0';
+                    cdHour.textContent = '0';
+                    cdSub.textContent = '好好休息';
+                    return;
+                }
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff % 86400000) / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                cdDay.textContent = d;
+                cdHour.textContent = pad(h);
+                cdSub.textContent = [weekText, `${d} 天 ${pad(h)} 小时 ${pad(m)} 分`]
+                    .filter(Boolean).join(' · ');
+            };
+
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        /* ---------- 列表 ---------- */
         function renderList(el, items) {
             el.innerHTML = items.map((it) => `
                 <li class="row">
