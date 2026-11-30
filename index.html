@@ -464,11 +464,7 @@
         <div class="countdown">
             <div class="cd-head">
                 <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
-                <div class="chips" role="tablist" aria-label="年级">
-                    <button class="chip" type="button" data-grade="g1" role="tab">高一</button>
-                    <button class="chip" type="button" data-grade="g2" role="tab">高二</button>
-                    <button class="chip active" type="button" data-grade="g3" role="tab">高三</button>
-                </div>
+                <div class="chips" id="gradeChips" role="tablist" aria-label="年级"></div>
             </div>
 
             <div id="cdLive" hidden>
@@ -538,7 +534,7 @@
             <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
                 <h3 id="mTitle">用邮箱投稿</h3>
                 <p class="modal-text">你可能需要下载一个 QQ 邮箱，并登录你的 QQ 进行发送。</p>
-                <p class="modal-mail">suyulin1596@gmail.com</p>
+                <p class="modal-mail" id="mailText">suyulin1596@gmail.com</p>
                 <div class="modal-actions">
                     <button class="btn ghost" type="button" data-close>再想想</button>
                     <button class="btn primary" type="button" id="mailGo">准备完毕</button>
@@ -549,7 +545,7 @@
         <footer>
             <a class="foot-link" href="about.html">关于</a>
             <span class="foot-dot">·</span>
-            <a class="foot-link" href="mailto:suyulin1596@gmail.com">投稿</a>
+            <a class="foot-link" href="mailto:suyulin1596@gmail.com" id="mailFoot">投稿</a>
             <br>
             本站由学生自发维护，与学校官方无关<br>
             Maintained by students · Not affiliated with the school
@@ -557,192 +553,219 @@
     </div>
 
     <script>
-        /* ======== 改这里 ======== */
-        const CONFIG = {
-            holidayName: '放寒假',
-            // 官方通知出来前留空 —— 空着就显示「未得到放假通知」
-            holidayStart: '',
-            termStart: '2026-09-01T08:00:00+08:00'
-        };
+        (async function () {
+            const $ = (id) => document.getElementById(id);
+            const pad = (n) => String(n).padStart(2, '0');
+            const now = new Date();
 
-        /* ======== 内容来自 data/notices.json ======== */
-        let RUMORS = [], TODAY_ITEMS = [], NEWS_ITEMS = [];
+            $('today').textContent =
+                `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[now.getDay()]}`;
 
-        /* ---------- 基础 ---------- */
-        const pad = (n) => String(n).padStart(2, '0');
-        const now = new Date();
-
-        document.getElementById('today').textContent =
-            `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[now.getDay()]}`;
-
-        let weekText = '';
-        if (CONFIG.termStart) {
-            const days = Math.floor((now - new Date(CONFIG.termStart)) / 86400000);
-            if (days >= 0) weekText = `本学期第 ${Math.floor(days / 7) + 1} 周`;
-        }
-
-        /* ---------- 放假状态 ---------- */
-        const cdName = document.getElementById('cdName');
-        const cdLive = document.getElementById('cdLive');
-        const cdPending = document.getElementById('cdPending');
-        const cdDay = document.getElementById('cdDay');
-        const cdHour = document.getElementById('cdHour');
-        const cdSub = document.getElementById('cdSub');
-
-        const hasOfficial = !!CONFIG.holidayStart;
-        const panes = {
-            g1: document.getElementById('paneG1'),
-            g2: document.getElementById('paneG2'),
-            g3: document.getElementById('paneG3')
-        };
-        const chips = [...document.querySelectorAll('.chip')];
-
-        function setGrade(grade) {
-            chips.forEach((c) => c.classList.toggle('active', c.dataset.grade === grade));
-            // 官方通知下来后，三个年级都看倒计时
-            if (hasOfficial) return;
-            Object.keys(panes).forEach((k) => { panes[k].hidden = k !== grade; });
-        }
-
-        chips.forEach((c) => {
-            c.addEventListener('click', () => setGrade(c.dataset.grade));
-        });
-
-        const rumorBox = document.getElementById('rumorBox');
-        const rumorBtn = document.getElementById('rumorBtn');
-        const rumorList = document.getElementById('rumorList');
-        let rumorOpen = false;
-
-        rumorBtn.addEventListener('click', () => {
-            rumorOpen = !rumorOpen;
-            rumorBtn.setAttribute('aria-expanded', rumorOpen ? 'true' : 'false');
-            if (rumorOpen) {
-                rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
-            } else {
-                rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
-                requestAnimationFrame(() => { rumorList.style.maxHeight = '0px'; });
-            }
-        });
-
-        function renderRumors() {
-            if (hasOfficial || !RUMORS.length) {
-                rumorBox.hidden = true;
-                return;
-            }
-            rumorBox.hidden = false;
-            document.getElementById('rumorCount').textContent = RUMORS.length;
-            rumorList.innerHTML = RUMORS.map((r) => `
-                <li class="rumor">
-                    <span class="src">${r.src}</span>
-                    <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
-                </li>`).join('') +
-                '<li class="rumor-note">以上均未经证实，仅供参考</li>';
-        }
-
-        if (!hasOfficial) {
-            // 官方没消息
-            cdName.textContent = '放假安排';
-            cdPending.hidden = false;
-        } else {
-            // 官方已通知
-            cdName.textContent = `距离${CONFIG.holidayName}`;
-            cdLive.hidden = false;
-
-            const target = new Date(CONFIG.holidayStart).getTime();
-
-            const tick = () => {
-                const diff = target - Date.now();
-                if (diff <= 0) {
-                    cdName.textContent = `已经${CONFIG.holidayName}`;
-                    cdDay.textContent = '0';
-                    cdHour.textContent = '0';
-                    cdSub.textContent = '好好休息';
-                    return;
-                }
-                const d = Math.floor(diff / 86400000);
-                const h = Math.floor((diff % 86400000) / 3600000);
-                const m = Math.floor((diff % 3600000) / 60000);
-                cdDay.textContent = d;
-                cdHour.textContent = pad(h);
-                cdSub.textContent = [weekText, `${d} 天 ${pad(h)} 小时 ${pad(m)} 分`]
-                    .filter(Boolean).join(' · ');
+            /* ---------- 先拿配置和内容 ---------- */
+            let cfg = {
+                holidayName: '放寒假',
+                holidayStart: '',
+                termStart: '',
+                grades: [
+                    { id: 'g1', name: '高一' },
+                    { id: 'g2', name: '高二' },
+                    { id: 'g3', name: '高三', default: true }
+                ],
+                mail: 'suyulin1596@gmail.com'
             };
+            let notices = { today: [], news: [], rumors: [] };
 
-            tick();
-            setInterval(tick, 1000);
-        }
+            try {
+                const [site, nt] = await Promise.all([
+                    fetch('data/site.json', { cache: 'no-store' }).then((r) => r.json()),
+                    fetch('data/notices.json', { cache: 'no-store' }).then((r) => r.json())
+                ]);
+                if (site.holiday) {
+                    cfg.holidayName = site.holiday.name || cfg.holidayName;
+                    cfg.holidayStart = site.holiday.start || '';
+                    cfg.termStart = site.holiday.termStart || '';
+                }
+                if (site.contact && site.contact.mail) cfg.mail = site.contact.mail;
+                if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
+                notices = {
+                    today: nt.today || [],
+                    news: nt.news || [],
+                    rumors: nt.rumors || []
+                };
+            } catch (e) {
+                console.warn('内容加载失败', e);
+            }
 
-        setGrade('g3');
+            /* ---------- 投稿邮箱 ---------- */
+            $('mailText').textContent = cfg.mail;
+            $('mailFoot').href = 'mailto:' + cfg.mail;
 
-        /* ---------- 列表 ---------- */
-        function renderList(el, items) {
-            el.innerHTML = items.map((it) => `
-                <li class="row">
-                    <span class="tag${it.warn ? ' warn' : ''}">${it.tag}</span>
-                    <span class="txt">${it.text}<small>${it.note || ''}</small></span>
-                    ${it.end ? `<span class="end">${it.end}</span>` : ''}
-                </li>`).join('');
-        }
-        function renderAll() {
-            renderList(document.getElementById('todayList'), TODAY_ITEMS);
-            renderList(document.getElementById('newsList'), NEWS_ITEMS);
-        }
+            /* ---------- 周次 ---------- */
+            let weekText = '';
+            if (cfg.termStart) {
+                const days = Math.floor((now - new Date(cfg.termStart)) / 86400000);
+                if (days >= 0) weekText = `本学期第 ${Math.floor(days / 7) + 1} 周`;
+            }
 
-        fetch('data/notices.json', { cache: 'no-store' })
-            .then((r) => r.json())
-            .then((data) => {
-                TODAY_ITEMS = data.today || [];
-                NEWS_ITEMS = (data.news || []).slice(0, 3).map((n) => ({
-                    tag: n.tag,
-                    text: n.title,
-                    note: `${n.source} · ${n.date}`,
-                    end: ''
-                }));
-                RUMORS = data.rumors || [];
-                renderAll();
-                renderRumors();
-            })
-            .catch(() => {
-                document.getElementById('todayList').innerHTML =
-                    '<li class="row"><span class="txt">内容加载失败，稍后再试</span></li>';
+            /* ---------- 放假状态 ---------- */
+            const cdName = $('cdName');
+            const cdLive = $('cdLive');
+            const cdPending = $('cdPending');
+            const cdDay = $('cdDay');
+            const cdHour = $('cdHour');
+            const cdSub = $('cdSub');
+            const hasOfficial = !!cfg.holidayStart;
+
+            const panes = {
+                g1: $('paneG1'),
+                g2: $('paneG2'),
+                g3: $('paneG3')
+            };
+            const usableGrades = cfg.grades.filter((g) => panes[g.id]);
+            let currentGrade = (usableGrades.find((g) => g.default) || usableGrades[0] || {}).id || 'g3';
+
+            /* ---------- 年级切换 ---------- */
+            const chipsEl = $('gradeChips');
+
+            function renderChips() {
+                chipsEl.innerHTML = usableGrades.map((g) => `
+                    <button class="chip${g.id === currentGrade ? ' active' : ''}" type="button"
+                        data-grade="${g.id}" role="tab">${g.name}</button>`).join('');
+                chipsEl.querySelectorAll('.chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        currentGrade = c.dataset.grade;
+                        renderChips();
+                        applyGrade();
+                    });
+                });
+            }
+
+            function applyGrade() {
+                if (hasOfficial) return;
+                Object.keys(panes).forEach((k) => { panes[k].hidden = k !== currentGrade; });
+            }
+
+            /* ---------- 小道消息 ---------- */
+            const rumorBox = $('rumorBox');
+            const rumorBtn = $('rumorBtn');
+            const rumorList = $('rumorList');
+            let rumorOpen = false;
+
+            rumorBtn.addEventListener('click', () => {
+                rumorOpen = !rumorOpen;
+                rumorBtn.setAttribute('aria-expanded', rumorOpen ? 'true' : 'false');
+                if (rumorOpen) {
+                    rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+                } else {
+                    rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+                    requestAnimationFrame(() => { rumorList.style.maxHeight = '0px'; });
+                }
             });
 
-        /* ---------- 投稿弹窗 ---------- */
-        const SUBMIT_MAIL = 'suyulin1596@gmail.com';
-        const modal = document.getElementById('submitModal');
-        const tile = document.getElementById('submitTile');
-        let lastFocus = null;
+            function renderRumors() {
+                if (hasOfficial || !notices.rumors.length) {
+                    rumorBox.hidden = true;
+                    return;
+                }
+                rumorBox.hidden = false;
+                $('rumorCount').textContent = notices.rumors.length;
+                rumorList.innerHTML = notices.rumors.map((r) => `
+                    <li class="rumor">
+                        <span class="src">${r.src}</span>
+                        <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
+                    </li>`).join('') +
+                    '<li class="rumor-note">以上均未经证实，仅供参考</li>';
+            }
 
-        function openModal() {
-            lastFocus = document.activeElement;
-            modal.hidden = false;
-            requestAnimationFrame(() => modal.classList.add('show'));
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => document.getElementById('mailGo').focus(), 60);
-        }
+            /* ---------- 倒计时 / 待通知 ---------- */
+            if (!hasOfficial) {
+                cdName.textContent = '放假安排';
+                cdPending.hidden = false;
+            } else {
+                cdName.textContent = `距离${cfg.holidayName}`;
+                cdLive.hidden = false;
 
-        function closeModal() {
-            modal.classList.remove('show');
-            document.body.style.overflow = '';
-            setTimeout(() => { modal.hidden = true; }, 220);
-            if (lastFocus) lastFocus.focus();
-        }
+                const target = new Date(cfg.holidayStart).getTime();
+                const tick = () => {
+                    const diff = target - Date.now();
+                    if (diff <= 0) {
+                        cdName.textContent = `已经${cfg.holidayName}`;
+                        cdDay.textContent = '0';
+                        cdHour.textContent = '0';
+                        cdSub.textContent = '好好休息';
+                        return;
+                    }
+                    const d = Math.floor(diff / 86400000);
+                    const h = Math.floor((diff % 86400000) / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    cdDay.textContent = d;
+                    cdHour.textContent = pad(h);
+                    cdSub.textContent = [weekText, `${d} 天 ${pad(h)} 小时 ${pad(m)} 分`]
+                        .filter(Boolean).join(' · ');
+                };
+                tick();
+                setInterval(tick, 1000);
+            }
 
-        tile.addEventListener('click', openModal);
+            /* ---------- 列表 ---------- */
+            function renderList(el, items) {
+                if (!items.length) {
+                    el.innerHTML = '<li class="row"><span class="txt">暂时没有内容</span></li>';
+                    return;
+                }
+                el.innerHTML = items.map((it) => `
+                    <li class="row">
+                        <span class="tag${it.warn ? ' warn' : ''}">${it.tag}</span>
+                        <span class="txt">${it.text}<small>${it.note || ''}</small></span>
+                        ${it.end ? `<span class="end">${it.end}</span>` : ''}
+                    </li>`).join('');
+            }
 
-        modal.addEventListener('click', (e) => {
-            if (e.target.hasAttribute('data-close')) closeModal();
-        });
+            renderList($('todayList'), notices.today);
+            renderList($('newsList'), notices.news.slice(0, 3).map((n) => ({
+                tag: n.tag,
+                text: n.title,
+                note: `${n.source} · ${n.date}`
+            })));
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.hidden) closeModal();
-        });
+            renderChips();
+            applyGrade();
+            renderRumors();
 
-        document.getElementById('mailGo').addEventListener('click', () => {
-            const subject = encodeURIComponent('ZDYZ Unofficial 投稿');
-            const body = encodeURIComponent('（写在这里）\n\n——\n投稿人（可匿名）：');
-            location.href = `mailto:${SUBMIT_MAIL}?subject=${subject}&body=${body}`;
-        });
+            /* ---------- 投稿弹窗 ---------- */
+            const modal = $('submitModal');
+            const tile = $('submitTile');
+            let lastFocus = null;
+
+            function openModal() {
+                lastFocus = document.activeElement;
+                modal.hidden = false;
+                requestAnimationFrame(() => modal.classList.add('show'));
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => $('mailGo').focus(), 60);
+            }
+
+            function closeModal() {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+                setTimeout(() => { modal.hidden = true; }, 220);
+                if (lastFocus) lastFocus.focus();
+            }
+
+            tile.addEventListener('click', openModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target.hasAttribute('data-close')) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.hidden) closeModal();
+            });
+
+            $('mailGo').addEventListener('click', () => {
+                const subject = encodeURIComponent('ZDYZ Unofficial 投稿');
+                const body = encodeURIComponent('（写在这里）\n\n——\n投稿人（可匿名）：');
+                location.href = `mailto:${cfg.mail}?subject=${subject}&body=${body}`;
+            });
+        })();
     </script>
     <nav class="tabbar">
         <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
