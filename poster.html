@@ -307,7 +307,7 @@
 
     <div class="url">
         <div class="k">网址</div>
-        <div class="addr">hizdyz.github.io</div>
+        <div class="addr" id="addr">hizdyz.github.io</div>
         <div class="how">
             记法：<b>hi + zdyz</b>（曾都一中）＝ 嗨，曾一中<br>
             浏览器输入一次，加到桌面就不用再记
@@ -348,6 +348,17 @@
         <p>住读生没有手机，群里发的东西看不到；贴在班里的通知，别的班看不到。
             把它搬到所有人都能开的一页上，信息就不再只停在某个人的手机里。</p>
     </div>
+
+    <script>
+        /* 域名从 data/site.json 读，换托管时改一行就够 */
+        fetch('data/site.json', { cache: 'no-store' })
+            .then((r) => r.json())
+            .then((d) => {
+                const u = d.url || {};
+                if (u.primary) document.getElementById('addr').textContent = u.primary;
+            })
+            .catch(() => { });
+    </script>
 
     <div class="foot">
         非官方 · 学生自发维护 · 不收集任何个人信息<br>

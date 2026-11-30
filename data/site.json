@@ -36,5 +36,9 @@
       "name": "高三",
       "default": true
     }
-  ]
+  ],
+  "url": {
+    "primary": "hizdyz.github.io",
+    "backup": ""
+  }
 }
