@@ -1,0 +1,347 @@
+/* 发邮件引导：分步动画演示 */
+.mg {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.mg[hidden] { display: none; }
+
+.mg-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 14, .45);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity .24s ease;
+}
+
+.mg.show .mg-mask { opacity: 1; }
+
+.mg-panel {
+    position: relative;
+    width: min(460px, calc(100% - 20px));
+    max-height: 88vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: 10px 0 calc(14px + env(safe-area-inset-bottom));
+    transform: translateY(18px);
+    opacity: 0;
+    transition: transform .3s var(--ease-out), opacity .24s ease;
+}
+
+@media (min-width: 640px) {
+    .mg { align-items: center; }
+    .mg-panel { border-radius: var(--radius-xl); }
+}
+
+.mg.show .mg-panel { transform: none; opacity: 1; }
+
+.mg-handle {
+    width: 34px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    margin: 2px auto 10px;
+}
+
+.mg-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 18px 6px;
+}
+
+.mg-head b { font-size: 16px; letter-spacing: -.01em; }
+
+.mg-close {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px 6px;
+    cursor: pointer;
+}
+
+.mg-progress {
+    display: flex;
+    gap: 5px;
+    padding: 0 18px 12px;
+}
+
+.mg-progress i {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background .25s;
+}
+
+.mg-progress i.on { background: var(--ink); }
+
+/* 演示区 */
+.mg-stage {
+    padding: 4px 18px 14px;
+    min-height: 268px;
+}
+
+.mg-caption {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 12px;
+    min-height: 46px;
+}
+
+.mg-caption small {
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 4px;
+}
+
+/* 手机示意图 */
+.mg-phone {
+    position: relative;
+    border-radius: 16px;
+    background: var(--bg-soft);
+    padding: 18px 16px 20px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.mg-card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    padding: 12px;
+    box-shadow: var(--shadow-1);
+}
+
+.mg-card b { font-size: 13px; }
+
+.mg-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 4px;
+}
+
+.mg-addr {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-align: center;
+    word-break: break-all;
+}
+
+.mg-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.mg-btn {
+    flex: 1;
+    text-align: center;
+    font-size: 11.5px;
+    padding: 8px 6px;
+    border-radius: 9px;
+}
+
+.mg-btn.ghost { background: var(--bg-soft); color: var(--muted); }
+.mg-btn.solid { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* 打开方式列表 */
+.mg-sheet {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: var(--shadow-1);
+}
+
+.mg-sheet-title {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.mg-apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.mg-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.3;
+}
+
+.mg-app i {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 17px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    border: 1px solid var(--line);
+}
+
+.mg-app b { font-size: 9.5px; font-weight: 500; color: var(--ink); }
+
+.mg-app.hot i {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+}
+
+/* 写邮件 */
+.mg-compose {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+}
+
+.mg-comp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.mg-comp-head b { color: var(--ink); font-size: 12px; }
+
+.mg-send {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.mg-field {
+    display: flex;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11.5px;
+}
+
+.mg-field label { color: var(--muted); flex: 0 0 40px; white-space: nowrap; }
+
+.mg-field span { color: var(--ink); min-width: 0; word-break: break-all; }
+
+.mg-body {
+    padding: 10px 12px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    min-height: 74px;
+    white-space: pre-wrap;
+}
+
+/* 高亮 / 点击动画 */
+.mg-hot {
+    position: relative;
+    box-shadow: 0 0 0 2px var(--accent);
+    border-radius: 9px;
+}
+
+.mg-hot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 13px;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    animation: mg-ring 1.6s ease-out .35s infinite;
+}
+
+@keyframes mg-ring {
+    0% { opacity: .75; transform: scale(.94); }
+    70% { opacity: 0; transform: scale(1.14); }
+    100% { opacity: 0; }
+}
+
+.mg-press {
+    animation: mg-press 1.6s var(--ease-out) .8s infinite;
+}
+
+@keyframes mg-press {
+    0%, 60%, 100% { transform: scale(1); }
+    70% { transform: scale(.94); }
+    80% { transform: scale(1.02); }
+}
+
+.mg-typing {
+    animation: mg-typing 1.2s steps(18, end) both;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+@keyframes mg-typing {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+/* 底部操作 */
+.mg-foot {
+    display: flex;
+    gap: 8px;
+    padding: 4px 18px 4px;
+}
+
+.mg-foot .btn { flex: 1; }
+
+.mg-foot .btn[disabled] {
+    opacity: .4;
+    pointer-events: none;
+}
+
+.mg-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding: 0 18px;
+}
+
+.mg-hint button {
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mg-hot::after,
+    .mg-press,
+    .mg-typing { animation: none; }
+}
