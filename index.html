@@ -648,13 +648,21 @@
             </div>
 
             <div id="paneG1" hidden>
-                <p class="cd-pending">暂无消息</p>
-                <p class="cd-sub">高一的放假安排还没拿到，有了会补上</p>
+                <div class="cd-nums" id="g1Nums" hidden>
+                    <span class="big" id="g1Day">--</span><span class="unit">天</span>
+                </div>
+                <p class="cd-sub" id="g1Sub" hidden></p>
+                <p class="cd-pending" id="g1Pending">暂无消息</p>
+                <p class="cd-sub" id="g1Hint">高一的放假安排还没拿到，有了会补上</p>
             </div>
 
             <div id="paneG2" hidden>
-                <p class="cd-pending">暂无消息</p>
-                <p class="cd-sub">高二的放假安排还没拿到，有了会补上</p>
+                <div class="cd-nums" id="g2Nums" hidden>
+                    <span class="big" id="g2Day">--</span><span class="unit">天</span>
+                </div>
+                <p class="cd-sub" id="g2Sub" hidden></p>
+                <p class="cd-pending" id="g2Pending">暂无消息</p>
+                <p class="cd-sub" id="g2Hint">高二的放假安排还没拿到，有了会补上</p>
             </div>
 
             <div id="cdWeather" hidden>
@@ -1051,6 +1059,31 @@
                 if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
                 return (now - dt) / 86400000;
             }
+
+
+            /* ---------- 高一 / 高二：有确定日期就显示倒计时 ---------- */
+            function renderGradeHoliday(g) {
+                const cfgH = (cfg.grades.find((x) => x.id === g.id) || {}).holiday;
+                const nums = $(g.id + 'Nums');
+                const sub = $(g.id + 'Sub');
+                const pending = $(g.id + 'Pending');
+                const hint = $(g.id + 'Hint');
+                if (!nums) return;
+
+                if (!cfgH) return;
+
+                const start = new Date(cfgH.start + 'T00:00:00+08:00').getTime();
+                const days = Math.max(0, Math.ceil((start - Date.now()) / 86400000));
+
+                pending.hidden = true;
+                hint.hidden = true;
+                nums.hidden = false;
+                sub.hidden = false;
+                $(g.id + 'Day').textContent = days;
+                sub.textContent = days > 0 ? `距离放假 · ${cfgH.text}` : cfgH.text;
+            }
+
+            [ { id: 'g1' }, { id: 'g2' } ].forEach(renderGradeHoliday);
 
             const freshNews = notices.news.filter((n) => daysAgo(n.date) <= KEEP_DAYS).slice(0, 3);
             const newsEl = $('newsList');
