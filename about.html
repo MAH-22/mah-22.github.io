@@ -92,6 +92,19 @@
             color: var(--muted);
         }
 
+        .repo {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-soft);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
         .credit {
             margin-top: var(--sp-4);
             padding: 16px;
@@ -151,6 +164,18 @@
             </div>
 
             <div class="card">
+                <h2>访问说明</h2>
+                <p>本站托管在 GitHub Pages（ghp）。国内网络访问可能偏慢，偶尔会直接打不开，那是线路问题，不是站挂了。</p>
+                <ul style="margin-top:10px">
+                    <li>打不开时换个网络（流量 / Wi-Fi）再试，多数能好</li>
+                    <li>也可以过几分钟再开，ghp 在国内时好时坏</li>
+                </ul>
+                <p style="margin-top:12px">源码和内容都公开在仓库里，谁都能核对、纠错：</p>
+                <a class="repo" id="repoLink" href="https://github.com/hizdyz/hizdyz.github.io"
+                    target="_blank" rel="noopener">github.com/hizdyz/hizdyz.github.io</a>
+            </div>
+
+            <div class="card">
                 <h2>几点说明</h2>
                 <ul>
                     <li>本站与学校官方无关，信息可能有延迟或错误，以学校正式通知为准</li>
@@ -195,6 +220,19 @@
     </nav>
 
     <script>
+        /* 仓库地址从 site.json 读，换托管时改一处 */
+        fetch('data/site.json', { cache: 'no-store' })
+            .then((r) => r.json())
+            .then((d) => {
+                const repo = (d.url || {}).repo;
+                const a = document.getElementById('repoLink');
+                if (repo && a) {
+                    a.href = repo;
+                    a.textContent = repo.replace(/^https?:\/\//, '').replace(/\/$/, '');
+                }
+            })
+            .catch(() => { });
+
         (function () {
             const row = document.getElementById('themeRow');
             const root = document.documentElement;
