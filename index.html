@@ -7,35 +7,12 @@
     <title>ZDYZ Unofficial</title>
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
+    <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="base.css">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
     <style>
-        :root {
-            --bg: #f7f7f4;
-            --card: #ffffff;
-            --ink: #14161a;
-            --muted: #6b7280;
-            --line: rgba(20, 22, 26, .09);
-            --accent: #2f6bff;
-            --accent-soft: rgba(47, 107, 255, .1);
-            --warn: #d97706;
-            --shadow: 0 1px 2px rgba(16, 18, 22, .04), 0 8px 24px rgba(16, 18, 22, .05);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0d0f13;
-                --card: #15181e;
-                --ink: #f2f4f8;
-                --muted: #98a1b0;
-                --line: rgba(255, 255, 255, .1);
-                --accent: #6b9bff;
-                --accent-soft: rgba(107, 155, 255, .14);
-                --warn: #f0a640;
-                --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .3);
-            }
-        }
+        :root { --shadow: var(--shadow-1); }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -86,7 +63,7 @@
         .countdown {
             background: var(--card);
             border: 1px solid var(--line);
-            border-radius: 20px;
+            border-radius: var(--radius-xl);
             padding: 22px 20px 20px;
             box-shadow: var(--shadow);
             margin-bottom: 20px;
@@ -274,7 +251,7 @@
         .row {
             background: var(--card);
             border: 1px solid var(--line);
-            border-radius: 14px;
+            border-radius: var(--radius);
             padding: 13px 15px;
             margin-bottom: 8px;
             display: flex;
@@ -310,7 +287,7 @@
         .tile {
             background: var(--card);
             border: 1px solid var(--line);
-            border-radius: 14px;
+            border-radius: var(--radius);
             padding: 16px 6px 13px;
             text-align: center;
             text-decoration: none;
@@ -397,7 +374,7 @@
             width: min(420px, 100%);
             background: var(--card);
             border: 1px solid var(--line);
-            border-radius: 20px;
+            border-radius: var(--radius-xl);
             padding: 22px 20px 18px;
             box-shadow: 0 20px 60px rgba(10, 12, 16, .25);
             transform: translateY(12px) scale(.98);

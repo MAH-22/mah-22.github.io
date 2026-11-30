@@ -1,0 +1,66 @@
+# 视觉风格怎么改
+
+站点的样式分成三层，改风格只需要动第一层。
+
+## 三层结构
+
+| 文件 | 管什么 | 改动频率 |
+|---|---|---|
+| `theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线、装饰层 | 换风格时改这里 |
+| `base.css` | 顶栏、卡片、列表、标签、按钮、底部导航的结构样式 | 基本不用动 |
+| 各页面 `<style>` | 只放这个页面独有的布局（比如课表的表格、弹窗） | 加页面时写 |
+
+页面里**不写死颜色和圆角**，一律用 `var(--xxx)`。这样换主题时全站一起变。
+
+## 换一套风格
+
+1. 在 `theme.css` 里复制一段 `[data-theme="ink"]`，改个名字
+2. 改里面的变量值
+3. 给 `<html>` 加属性：`<html lang="zh-CN" data-theme="你的主题名">`
+
+不加属性就走 `:root` 那套默认主题。深色模式由 `prefers-color-scheme` 自动切换，每个主题都各自写了一份深色值。
+
+## 主要变量
+
+**颜色**
+- `--bg` / `--bg-soft`：页面底色
+- `--card` / `--card-soft`：卡片
+- `--ink` / `--ink-soft` / `--muted`：文字三级
+- `--line` / `--line-strong`：描边
+- `--accent` / `--accent-soft`：主色
+- `--warn` / `--ok` 及各自的 `-soft`：状态色
+
+**形状**
+- `--radius-xs` ~ `--radius-xl`：圆角梯度
+- `--radius-pill`：胶囊
+- `--border-w`：描边粗细
+
+**间距**
+- `--sp-1` ~ `--sp-6`：间距梯度
+- `--page-x`：页面左右留白
+- `--max-w`：内容最大宽度
+
+**文字**
+- `--font-sans` / `--font-display` / `--font-mono`
+- `--fs-hero` / `--fs-h1` / `--fs-body` / `--fs-meta` …
+- `--lh-tight` / `--lh-body`
+
+**动效**
+- `--ease-out` / `--ease-soft`
+- `--dur-fast` / `--dur`
+
+**装饰层**
+- `--deco-image`：铺满全屏的背景纹理（`none` 表示不铺），可以是渐变也可以是图片 URL
+- `--deco-size` / `--deco-opacity`：纹理的尺寸和透明度
+- `--hero-mark-radius` / `--hero-mark-bg` / `--hero-mark-fg`：左上角 Z 标
+
+## 想做更重的风格化
+
+几个现成的着力点：
+
+1. **背景纹理**：改 `--deco-image`，比如加一层水彩纸纹或网格
+2. **卡片质感**：`--card` 换成半透明 + `--shadow-1` 加重，或在 `base.css` 里给 `.card` 加 `backdrop-filter`
+3. **标题字体**：`--font-display` 换成衬线体，页面标题会自动跟着变
+4. **圆角风格**：整体调小就是硬朗，调大就是柔和
+
+如果要做「一页一个风格」这种更强的设计，就在那个页面的 `<style>` 里覆盖变量即可，作用域只在自己身上。

@@ -1,0 +1,164 @@
+/* ============================================================
+   ZDYZ Unofficial · 主题层
+   所有可调的视觉参数都收在这里。换风格 = 改这个文件，
+   页面结构和 base.css 一行都不用动。
+
+   用法：
+     1) 全局默认主题就是 :root
+     2) 想试另一套，给 <html> 加 data-theme="ink"
+     3) 新风格照抄一段 [data-theme="xxx"] 改值即可
+   ============================================================ */
+
+:root {
+    /* ---------- 颜色 ---------- */
+    --bg: #f7f7f4;
+    --bg-soft: #efefea;
+    --card: #ffffff;
+    --card-soft: #f4f4f0;
+    --ink: #14161a;
+    --ink-soft: #2c3038;
+    --muted: #6b7280;
+    --line: rgba(20, 22, 26, .09);
+    --line-strong: rgba(20, 22, 26, .18);
+
+    --accent: #2f6bff;
+    --accent-soft: rgba(47, 107, 255, .1);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, .12);
+    --ok: #15803d;
+    --ok-soft: rgba(21, 128, 61, .12);
+
+    /* ---------- 形状 ---------- */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-pill: 999px;
+    --border-w: 1px;
+
+    /* ---------- 间距 ---------- */
+    --sp-1: 6px;
+    --sp-2: 10px;
+    --sp-3: 14px;
+    --sp-4: 18px;
+    --sp-5: 24px;
+    --sp-6: 32px;
+    --page-x: 18px;
+    --max-w: 560px;
+
+    /* ---------- 字体 ---------- */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-display: var(--font-sans);
+
+    --fs-hero: clamp(30px, 8vw, 40px);
+    --fs-h1: clamp(26px, 7.2vw, 34px);
+    --fs-h2: 12px;
+    --fs-title: 14.5px;
+    --fs-body: 14px;
+    --fs-meta: 11.5px;
+    --fs-tiny: 11px;
+    --lh-tight: 1.2;
+    --lh-body: 1.7;
+
+    /* ---------- 阴影 / 模糊 ---------- */
+    --shadow-1: 0 1px 2px rgba(16, 18, 22, .04), 0 8px 24px rgba(16, 18, 22, .05);
+    --shadow-2: 0 20px 60px rgba(10, 12, 16, .25);
+    --blur: 18px;
+    --blur-strong: 20px;
+    --tabbar-bg: rgba(247, 247, 244, .86);
+
+    /* ---------- 动效 ---------- */
+    --ease-out: cubic-bezier(.33, 1, .68, 1);
+    --ease-soft: cubic-bezier(.5, 0, .25, 1);
+    --dur-fast: .18s;
+    --dur: .26s;
+
+    /* ---------- 装饰层（风格化的入口） ---------- */
+    --deco-image: none;          /* 背景纹理，可换成 svg/图片 URL */
+    --deco-opacity: 1;
+    --deco-size: cover;
+    --hero-mark-radius: 9px;     /* 左上角 Z 标的圆角 */
+    --hero-mark-bg: var(--ink);
+    --hero-mark-fg: var(--bg);
+}
+
+/* ---------- 示例风格：水墨 / 纸感 ---------- */
+[data-theme="ink"] {
+    --bg: #f4efe4;
+    --bg-soft: #ece5d6;
+    --card: #fbf8f1;
+    --card-soft: #f1ebdd;
+    --ink: #1b1a17;
+    --ink-soft: #33302a;
+    --muted: #7a7264;
+    --line: rgba(27, 26, 23, .12);
+    --line-strong: rgba(27, 26, 23, .24);
+
+    --accent: #2f4858;
+    --accent-soft: rgba(47, 72, 88, .12);
+    --warn: #a5561f;
+    --warn-soft: rgba(165, 86, 31, .14);
+    --ok: #3f6b4a;
+    --ok-soft: rgba(63, 107, 74, .14);
+
+    --radius: 6px;
+    --radius-sm: 4px;
+    --radius-lg: 8px;
+    --radius-xl: 10px;
+
+    --shadow-1: 0 1px 0 rgba(27, 26, 23, .06), 0 6px 18px rgba(27, 26, 23, .06);
+    --tabbar-bg: rgba(244, 239, 228, .9);
+
+    /* 一层很淡的纸纹，换成自己的图也行 */
+    --deco-image: radial-gradient(rgba(27, 26, 23, .05) 1px, transparent 1px);
+    --deco-size: 6px 6px;
+    --deco-opacity: .7;
+}
+
+/* ---------- 深色 ---------- */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0d0f13;
+        --bg-soft: #12151b;
+        --card: #15181e;
+        --card-soft: #1a1e26;
+        --ink: #f2f4f8;
+        --ink-soft: #d7dce5;
+        --muted: #98a1b0;
+        --line: rgba(255, 255, 255, .1);
+        --line-strong: rgba(255, 255, 255, .2);
+
+        --accent: #6b9bff;
+        --accent-soft: rgba(107, 155, 255, .14);
+        --warn: #f0a640;
+        --warn-soft: rgba(240, 166, 64, .14);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, .14);
+
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .3);
+        --shadow-2: 0 20px 60px rgba(0, 0, 0, .55);
+        --tabbar-bg: rgba(13, 15, 19, .86);
+    }
+
+    [data-theme="ink"] {
+        --bg: #14130f;
+        --bg-soft: #1a1814;
+        --card: #1c1a15;
+        --card-soft: #22201a;
+        --ink: #f0e9dc;
+        --ink-soft: #d8cfc0;
+        --muted: #9d937f;
+        --line: rgba(240, 233, 220, .12);
+        --accent: #9fb8c8;
+        --accent-soft: rgba(159, 184, 200, .14);
+        --warn: #e0a26b;
+        --warn-soft: rgba(224, 162, 107, .14);
+        --ok: #8fbf9a;
+        --ok-soft: rgba(143, 191, 154, .14);
+        --tabbar-bg: rgba(14, 13, 10, .88);
+        --deco-image: radial-gradient(rgba(240, 233, 220, .06) 1px, transparent 1px);
+    }
+}
