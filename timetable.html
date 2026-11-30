@@ -19,34 +19,37 @@
             margin-top: 16px;
         }
 
-        .class-row {
+        .class-chips {
             display: flex;
-            align-items: center;
-            gap: 10px;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            flex-wrap: nowrap;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+            -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, #000 92%, transparent);
         }
 
-        .class-row label {
-            font-size: 12px;
-            color: var(--muted);
+        .class-chips::-webkit-scrollbar { display: none; }
+
+        .class-chips .chip {
             flex: 0 0 auto;
+            font-size: 12.5px;
+            padding: 6px 12px;
+            background: var(--card);
         }
 
-        select {
-            flex: 1 1 auto;
-            font: inherit;
-            font-size: 14px;
+        .class-chips .chip.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        .class-chips .chip:not(.active):hover {
+            border-color: var(--muted);
             color: var(--ink);
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 10px 12px;
-            appearance: none;
-            -webkit-appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 16px;
-            padding-right: 34px;
         }
 
         .table-scroll {
@@ -138,10 +141,7 @@
 
         <div class="picker">
             <div class="chips" id="gradeChips"></div>
-            <div class="class-row">
-                <label for="classSel">班级</label>
-                <select id="classSel" aria-label="选择班级"></select>
-            </div>
+            <div class="class-chips" id="classChips" role="tablist" aria-label="选择班级"></div>
         </div>
 
         <section>
@@ -180,7 +180,7 @@
     <script>
         (async function () {
             const gradeChips = document.getElementById('gradeChips');
-            const classSel = document.getElementById('classSel');
+            const classChips = document.getElementById('classChips');
             const gridEl = document.getElementById('grid');
             const gridWrap = document.getElementById('gridWrap');
             const emptyEl = document.getElementById('empty');
@@ -227,14 +227,20 @@
 
             function renderClasses() {
                 const list = classesOf(grade);
-                classSel.innerHTML = list.map((c) => `
-                    <option value="${c.id}"${c.id === classId ? ' selected' : ''}>${c.name}</option>
-                `).join('');
                 if (!classId && list[0]) classId = list[0].id;
-                classSel.onchange = () => {
-                    classId = classSel.value;
-                    renderGrid();
-                };
+
+                classChips.innerHTML = list.map((c) => `
+                    <button class="chip${c.id === classId ? ' active' : ''}" type="button"
+                        data-class="${c.id}" role="tab">${c.name}</button>
+                `).join('');
+
+                classChips.querySelectorAll('.chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        classId = c.dataset.class;
+                        renderClasses();
+                        renderGrid();
+                    });
+                });
             }
 
             function cell(value) {
