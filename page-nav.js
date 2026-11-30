@@ -10,7 +10,8 @@
     (function () {
         try {
             var t = localStorage.getItem('theme');
-            if (t && t !== 'default') root.setAttribute('data-theme', t);
+            if (t === 'ink') root.setAttribute('data-theme', 'ink');
+            else if (t && t !== 'default') localStorage.removeItem('theme');
         } catch (e) { }
     })();
 
