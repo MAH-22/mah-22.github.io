@@ -8,133 +8,103 @@
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='system-ui,sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --bg: #f7f7f4;
+            --card: #ffffff;
             --ink: #14161a;
             --muted: #6b7280;
-            --line: rgba(20, 22, 26, .1);
+            --line: rgba(20, 22, 26, .09);
             --accent: #2f6bff;
-            --card: rgba(255, 255, 255, .72);
+            --accent-soft: rgba(47, 107, 255, .1);
+            --warn: #d97706;
+            --shadow: 0 1px 2px rgba(16, 18, 22, .04), 0 8px 24px rgba(16, 18, 22, .05);
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg: #0d0f13;
+                --card: #15181e;
                 --ink: #f2f4f8;
-                --muted: #9aa3b2;
-                --line: rgba(255, 255, 255, .12);
+                --muted: #98a1b0;
+                --line: rgba(255, 255, 255, .1);
                 --accent: #6b9bff;
-                --card: rgba(255, 255, 255, .05);
+                --accent-soft: rgba(107, 155, 255, .14);
+                --warn: #f0a640;
+                --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .3);
             }
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        html, body { height: 100%; }
-
         body {
             background: var(--bg);
             color: var(--ink);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", Arial, Helvetica, sans-serif;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
+            padding: 0 18px max(28px, env(safe-area-inset-bottom));
+            min-height: 100vh;
         }
 
-        /* 背景：两团很淡的光 */
-        .glow {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: .55;
-            pointer-events: none;
-            z-index: 0;
+        .wrap { max-width: 560px; margin: 0 auto; }
+
+        /* ---------- 顶栏 ---------- */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: max(18px, env(safe-area-inset-top)) 0 18px;
         }
 
-        .glow.a {
-            width: 52vmax; height: 52vmax;
-            background: radial-gradient(circle, #cfe0ff 0%, transparent 65%);
-            top: -18vmax; left: -14vmax;
-        }
-
-        .glow.b {
-            width: 44vmax; height: 44vmax;
-            background: radial-gradient(circle, #ffe6cc 0%, transparent 65%);
-            bottom: -16vmax; right: -12vmax;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .glow.a { background: radial-gradient(circle, #17325c 0%, transparent 65%); }
-            .glow.b { background: radial-gradient(circle, #3a2a18 0%, transparent 65%); }
-        }
-
-        main {
-            position: relative;
-            z-index: 1;
-            width: min(520px, 100%);
-            text-align: center;
-        }
+        .brand { display: flex; align-items: center; gap: 10px; }
 
         .mark {
-            width: 46px; height: 46px;
-            margin: 0 auto 26px;
-            border-radius: 14px;
+            width: 30px; height: 30px;
+            border-radius: 9px;
             background: var(--ink);
             color: var(--bg);
             display: grid;
             place-items: center;
+            font-size: 14px;
             font-weight: 700;
-            font-size: 20px;
-            letter-spacing: .02em;
         }
 
-        h1 {
-            font-size: clamp(34px, 8vw, 56px);
-            line-height: 1.05;
-            font-weight: 700;
-            letter-spacing: -.02em;
-        }
+        .brand b { font-size: 15px; letter-spacing: -.01em; }
 
-        h1 .light {
-            display: block;
-            font-weight: 300;
+        .brand span {
+            font-size: 11px;
             color: var(--muted);
-            font-size: .58em;
-            letter-spacing: .04em;
-            margin-top: .35em;
+            margin-left: 2px;
+            letter-spacing: .06em;
         }
 
-        .cn {
-            margin-top: 18px;
-            font-size: clamp(13px, 3.4vw, 15px);
+        .date { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+
+        /* ---------- 倒计时 ---------- */
+        .countdown {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 22px 20px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .cd-label {
+            font-size: 12px;
             color: var(--muted);
-            letter-spacing: .08em;
-        }
-
-        .status {
-            display: inline-flex;
+            letter-spacing: .1em;
+            display: flex;
             align-items: center;
             gap: 8px;
-            margin-top: 30px;
-            padding: 8px 16px;
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            background: var(--card);
-            font-size: 13px;
-            color: var(--ink);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
         }
 
-        .dot {
+        .cd-label i {
             width: 6px; height: 6px;
             border-radius: 50%;
             background: var(--accent);
-            animation: pulse 1.6s ease-in-out infinite;
+            animation: pulse 1.8s ease-in-out infinite;
         }
 
         @keyframes pulse {
@@ -142,70 +112,262 @@
             50% { opacity: 1; transform: scale(1); }
         }
 
-        .bar {
-            margin: 34px auto 0;
-            width: min(240px, 70%);
-            height: 2px;
-            border-radius: 2px;
-            background: var(--line);
-            overflow: hidden;
+        .cd-nums {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            margin-top: 10px;
+            font-variant-numeric: tabular-nums;
         }
 
-        .bar i {
-            display: block;
-            height: 100%;
-            width: 34%;
-            border-radius: 2px;
-            background: var(--accent);
-            animation: slide 2.4s ease-in-out infinite;
+        .cd-nums .big {
+            font-size: clamp(52px, 15vw, 76px);
+            line-height: .92;
+            font-weight: 700;
+            letter-spacing: -.045em;
         }
 
-        @keyframes slide {
-            0% { transform: translateX(-105%); }
-            100% { transform: translateX(400%); }
+        .cd-nums .unit {
+            font-size: 16px;
+            color: var(--muted);
+            padding-bottom: 6px;
+            margin-right: 10px;
         }
 
-        footer {
-            position: fixed;
-            left: 0; right: 0;
-            bottom: max(18px, env(safe-area-inset-bottom));
-            text-align: center;
+        .cd-sub {
+            margin-top: 10px;
             font-size: 12px;
             color: var(--muted);
-            z-index: 1;
-            line-height: 1.7;
         }
 
+        /* ---------- 区块 ---------- */
+        section { margin-bottom: 22px; }
+
+        .sec-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 2px;
+        }
+
+        .sec-head h2 {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .12em;
+            color: var(--muted);
+        }
+
+        .sec-head a { font-size: 12px; color: var(--accent); text-decoration: none; }
+
+        ul { list-style: none; }
+
+        .row {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .row:last-child { margin-bottom: 0; }
+
+        .tag {
+            flex: 0 0 auto;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            letter-spacing: .04em;
+        }
+
+        .tag.warn { background: rgba(217, 119, 6, .12); color: var(--warn); }
+
+        .row .txt { font-size: 14px; line-height: 1.45; }
+        .row .txt small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+        .row .end { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+
+        /* ---------- 快捷入口 ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .tile {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px 6px 13px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 12px;
+            transition: transform .18s cubic-bezier(.5, 0, .25, 1), border-color .18s;
+        }
+
+        .tile:active { transform: scale(.97); }
+
+        .tile em {
+            display: block;
+            font-size: 19px;
+            font-style: normal;
+            margin-bottom: 7px;
+        }
+
+        .tile.soon { opacity: .45; }
+
+        footer {
+            margin-top: 30px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 11.5px;
+            color: var(--muted);
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        footer a { color: var(--muted); }
+
         @media (prefers-reduced-motion: reduce) {
-            .dot, .bar i { animation: none; }
+            .cd-label i { animation: none; }
         }
     </style>
 </head>
 
 <body>
-    <div class="glow a"></div>
-    <div class="glow b"></div>
+    <div class="wrap">
+        <header>
+            <div class="brand">
+                <div class="mark">Z</div>
+                <div>
+                    <b>ZDYZ</b><span>Unofficial</span>
+                </div>
+            </div>
+            <div class="date" id="today">——</div>
+        </header>
 
-    <main>
-        <div class="mark">Z</div>
-        <h1>
-            ZDYZ
-            <span class="light">Unofficial</span>
-        </h1>
-        <p class="cn">曾都区第一高级中学 · 非官方网站</p>
-
-        <div class="status">
-            <span class="dot"></span>
-            网站建设中，敬请期待
+        <div class="countdown">
+            <div class="cd-label"><i></i><span id="cdName">距离放寒假</span></div>
+            <div class="cd-nums">
+                <span class="big" id="cdDay">--</span><span class="unit">天</span>
+                <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+            </div>
+            <div class="cd-sub" id="cdSub">——</div>
         </div>
 
-        <div class="bar"><i></i></div>
-    </main>
+        <section>
+            <div class="sec-head">
+                <h2>今天</h2>
+            </div>
+            <ul id="todayList"></ul>
+        </section>
 
-    <footer>
-        本站由学生自发维护，与学校官方无关<br>
-        Maintained by students · Not affiliated with the school
-    </footer>
+        <section>
+            <div class="sec-head">
+                <h2>最新通知</h2>
+                <a href="#">全部 →</a>
+            </div>
+            <ul id="newsList"></ul>
+        </section>
+
+        <section>
+            <div class="sec-head">
+                <h2>去看看</h2>
+            </div>
+            <div class="grid">
+                <a class="tile soon" href="#"><em>📅</em>课表</a>
+                <a class="tile soon" href="#"><em>📚</em>资料</a>
+                <a class="tile soon" href="#"><em>🔍</em>失物</a>
+                <a class="tile" href="mailto:hi@example.com"><em>✉️</em>投稿</a>
+            </div>
+        </section>
+
+        <footer>
+            本站由学生自发维护，与学校官方无关<br>
+            Maintained by students · Not affiliated with the school
+        </footer>
+    </div>
+
+    <script>
+        /* ======== 改这里：放假时间 ======== */
+        const CONFIG = {
+            holidayName: '放寒假',
+            holidayStart: '2027-01-30T08:00:00+08:00',
+            termStart: '2026-09-01T08:00:00+08:00'   // 用于算第几周，可留空
+        };
+
+        /* ======== 占位数据，以后换成 notices.json ======== */
+        const TODAY_ITEMS = [
+            { tag: '调课', text: '周三下午第三四节与周五对调', note: '高二年级', end: '今天' },
+            { tag: '截止', text: '冬季校服征订今晚 22:00 截止', note: '班主任群通知', end: '22:00', warn: true }
+        ];
+
+        const NEWS_ITEMS = [
+            { tag: '教务', text: '关于本学期期末考试安排的通知', note: '教务处 · 11-28', end: '' },
+            { tag: '德育', text: '十二月主题班会活动方案', note: '政教处 · 11-27', end: '' },
+            { tag: '校园', text: '冬季长跑活动启动仪式通知', note: '体育组 · 11-25', end: '' }
+        ];
+
+        /* ---------- 日期与周次 ---------- */
+        const pad = (n) => String(n).padStart(2, '0');
+        const now = new Date();
+
+        document.getElementById('today').textContent =
+            `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[now.getDay()]}`;
+
+        if (CONFIG.termStart) {
+            const days = Math.floor((now - new Date(CONFIG.termStart)) / 86400000);
+            if (days >= 0) {
+                document.getElementById('cdSub').textContent = `本学期第 ${Math.floor(days / 7) + 1} 周`;
+            }
+        }
+
+        /* ---------- 倒计时 ---------- */
+        const target = new Date(CONFIG.holidayStart).getTime();
+        const cdName = document.getElementById('cdName');
+        const cdDay = document.getElementById('cdDay');
+        const cdHour = document.getElementById('cdHour');
+        const cdSub = document.getElementById('cdSub');
+        const baseSub = cdSub.textContent;
+
+        cdName.textContent = `距离${CONFIG.holidayName}`;
+
+        function tick() {
+            const diff = target - Date.now();
+            if (diff <= 0) {
+                cdName.textContent = `${CONFIG.holidayName}啦`;
+                cdDay.textContent = '0';
+                cdHour.textContent = '0';
+                cdSub.textContent = '好好休息';
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            cdDay.textContent = d;
+            cdHour.textContent = pad(h);
+            const m = Math.floor((diff % 3600000) / 60000);
+            cdSub.textContent = `${baseSub ? baseSub + ' · ' : ''}${d} 天 ${pad(h)} 小时 ${pad(m)} 分`;
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        /* ---------- 渲染列表 ---------- */
+        function renderList(el, items) {
+            el.innerHTML = items.map((it) => `
+                <li class="row">
+                    <span class="tag${it.warn ? ' warn' : ''}">${it.tag}</span>
+                    <span class="txt">${it.text}<small>${it.note || ''}</small></span>
+                    ${it.end ? `<span class="end">${it.end}</span>` : ''}
+                </li>`).join('');
+        }
+        renderList(document.getElementById('todayList'), TODAY_ITEMS);
+        renderList(document.getElementById('newsList'), NEWS_ITEMS);
+    </script>
 </body>
 
 </html>
