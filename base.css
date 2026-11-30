@@ -163,6 +163,20 @@ section { margin-top: var(--sp-3); }
 }
 
 .item:last-child { margin-bottom: 0; }
+
+/* 列表项外层是 li 时，间距要加在 li 上：
+   否则每个 .item 都是自己 li 的 last-child，margin 会被清成 0 */
+.list > li {
+    margin-bottom: 8px;
+}
+
+.list > li:last-child {
+    margin-bottom: 0;
+}
+
+.list > li > .item {
+    margin-bottom: 0;
+}
 .item .body { flex: 1 1 auto; min-width: 0; }
 
 .item .title { font-size: 14px; line-height: 1.45; word-break: break-word; }
