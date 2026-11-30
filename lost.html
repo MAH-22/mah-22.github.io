@@ -90,6 +90,25 @@
 
         .item .body { flex: 1 1 auto; min-width: 0; }
 
+        .sync-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-soft);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+
+        .sync-note svg {
+            width: 13px;
+            height: 13px;
+            flex: 0 0 auto;
+        }
+
         .contact {
             margin-top: 5px;
             font-size: 11.5px;
@@ -130,6 +149,7 @@
         <div class="page-title">
             <h1>失物招领</h1>
             <p>丢了东西、捡到东西，都可以发上来。联系方式只留班级或姓名，别写手机号。</p>
+            <p class="sync-note" id="syncNote" hidden></p>
         </div>
 
         <div class="tabs" id="tabs"></div>
@@ -159,13 +179,25 @@
             const countEl = document.getElementById('count');
             const emptyEl = document.getElementById('empty');
 
+            let DATA = { items: [] };
             let ITEMS;
             try {
-                ITEMS = (await (await fetch('data/lost.json', { cache: 'no-store' })).json()).items;
+                DATA = await (await fetch('data/lost.json', { cache: 'no-store' })).json();
+                ITEMS = DATA.items || [];
             } catch (e) {
                 emptyEl.hidden = false;
                 emptyEl.textContent = '数据加载失败，稍后再试';
                 return;
+            }
+
+            const syncEl = document.getElementById('syncNote');
+            if (DATA.note) {
+                syncEl.innerHTML =
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+                    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>' +
+                    DATA.note;
+                syncEl.hidden = false;
             }
 
             if (!ITEMS.length) {
