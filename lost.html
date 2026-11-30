@@ -54,6 +54,14 @@
             margin-top: 10px;
         }
 
+        .gal-box.single {
+            grid-template-columns: 1fr;
+        }
+
+        .gal-box.single a {
+            max-height: 340px;
+        }
+
         .gal-box a {
             display: block;
             border-radius: var(--radius-sm);
@@ -218,7 +226,7 @@
                 return '<div class="gal" data-gal data-imgs=\'' + JSON.stringify(list).replace(/'/g, '&#39;') + '\'>' +
                     '<button class="gal-btn" type="button" aria-expanded="false">' +
                     IMG_ICON + '<span class="gal-label">查看图片 · ' + list.length + ' 张</span></button>' +
-                    '<div class="gal-box" hidden></div></div>';
+                    '<div class="gal-box' + (list.length === 1 ? ' single' : '') + '" hidden></div></div>';
             }
 
             /* 展开时才创建 img，没点开的图片一张都不下载 */
