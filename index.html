@@ -140,6 +140,41 @@
             color: var(--muted);
         }
 
+        .cd-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .chips { display: flex; gap: 6px; }
+
+        .chip {
+            font: inherit;
+            font-size: 11.5px;
+            letter-spacing: .04em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .18s, color .18s, border-color .18s;
+            white-space: nowrap;
+        }
+
+        .chip.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        .chip:not(.active):hover {
+            border-color: var(--muted);
+            color: var(--ink);
+        }
+
         .cd-pending {
             margin-top: 12px;
             font-size: clamp(24px, 6.6vw, 32px);
@@ -326,7 +361,13 @@
         </header>
 
         <div class="countdown">
-            <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
+            <div class="cd-head">
+                <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
+                <div class="chips" role="tablist" aria-label="年级">
+                    <button class="chip active" type="button" data-grade="g3" role="tab">高三</button>
+                    <button class="chip" type="button" data-grade="g12" role="tab">高一高二</button>
+                </div>
+            </div>
 
             <div id="cdLive" hidden>
                 <div class="cd-nums">
@@ -336,18 +377,25 @@
                 <div class="cd-sub" id="cdSub">——</div>
             </div>
 
-            <div id="cdPending" hidden>
-                <p class="cd-pending">未得到放假通知</p>
-                <p class="cd-sub">有确切消息会第一时间更新</p>
-            </div>
+            <div id="paneG3">
+                <div id="cdPending" hidden>
+                    <p class="cd-pending">未得到放假通知</p>
+                    <p class="cd-sub">有确切消息会第一时间更新</p>
+                </div>
 
-            <div id="rumorBox" hidden>
+                <div id="rumorBox" hidden>
                 <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
                     aria-controls="rumorList">
                     <span>小道消息 · <b id="rumorCount">0</b> 条</span>
                     <span class="chev">⌄</span>
                 </button>
-                <ul class="rumor-list" id="rumorList"></ul>
+                    <ul class="rumor-list" id="rumorList"></ul>
+                </div>
+            </div>
+
+            <div id="paneG12" hidden>
+                <p class="cd-pending">没有人脉～</p>
+                <p class="cd-sub">高一高二的放假消息暂时没渠道，有了会补上</p>
             </div>
         </div>
 
@@ -434,6 +482,21 @@
         const cdSub = document.getElementById('cdSub');
 
         const hasOfficial = !!CONFIG.holidayStart;
+        const paneG3 = document.getElementById('paneG3');
+        const paneG12 = document.getElementById('paneG12');
+        const chips = [...document.querySelectorAll('.chip')];
+
+        function setGrade(grade) {
+            chips.forEach((c) => c.classList.toggle('active', c.dataset.grade === grade));
+            // 官方通知下来后，两个年级都看倒计时
+            if (hasOfficial) return;
+            paneG3.hidden = grade !== 'g3';
+            paneG12.hidden = grade !== 'g12';
+        }
+
+        chips.forEach((c) => {
+            c.addEventListener('click', () => setGrade(c.dataset.grade));
+        });
 
         if (!hasOfficial) {
             // 官方没消息
@@ -487,6 +550,8 @@
             tick();
             setInterval(tick, 1000);
         }
+
+        setGrade('g3');
 
         /* ---------- 列表 ---------- */
         function renderList(el, items) {
