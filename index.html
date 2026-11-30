@@ -59,6 +59,25 @@
 
         .date { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
 
+        .searchbar {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 4px;
+            padding: 11px 14px;
+            border-radius: var(--radius);
+            background: var(--card);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-1);
+            color: var(--muted);
+            font-size: 13.5px;
+            text-decoration: none;
+            transition: border-color .18s;
+        }
+
+        .searchbar:hover { border-color: var(--muted); }
+        .searchbar svg { flex: 0 0 auto; }
+
         /* ---------- 倒计时 ---------- */
         .countdown {
             background: var(--card);
@@ -462,6 +481,15 @@
             <div class="date" id="today">——</div>
         </header>
 
+        <a class="searchbar" href="search.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16.2 16.2 4.3 4.3" />
+            </svg>
+            搜索通知、资料、失物…
+        </a>
+
         <div class="countdown">
             <div class="cd-head">
                 <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
@@ -772,7 +800,9 @@
         <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
         <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
         <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>失物</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M12 12v9M4 7.5 12 12l8-4.5"/></svg>失物</a>
+    
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
 
 </body>
