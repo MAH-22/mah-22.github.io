@@ -276,7 +276,7 @@ body { padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom))); }
 @keyframes page-out {
     to {
         opacity: 0;
-        filter: blur(10px);
+        filter: blur(5px);
         transform: translateX(calc(var(--dir, 1) * -26px));
     }
 }
@@ -284,7 +284,7 @@ body { padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom))); }
 @keyframes page-in {
     from {
         opacity: 0;
-        filter: blur(10px);
+        filter: blur(5px);
         transform: translateX(calc(var(--dir, 1) * 26px));
     }
 
@@ -298,8 +298,10 @@ body { padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom))); }
 html.page-exit .wrap {
     animation: page-out .24s var(--ease-soft) both;
     pointer-events: none;
+    will-change: opacity, filter, transform;
 }
 
 html.page-enter .wrap {
     animation: page-in .3s var(--ease-out) both;
+    will-change: opacity, filter, transform;
 }
