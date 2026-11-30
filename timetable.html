@@ -19,37 +19,127 @@
             margin-top: 16px;
         }
 
-        .class-chips {
+        /* 班级选择器：自己画的，不用原生 select */
+        .cls-btn {
             display: flex;
-            gap: 6px;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            flex-wrap: nowrap;
-            padding-bottom: 2px;
-            scrollbar-width: none;
-            -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, #000 92%, transparent);
-        }
-
-        .class-chips::-webkit-scrollbar { display: none; }
-
-        .class-chips .chip {
-            flex: 0 0 auto;
-            font-size: 12.5px;
-            padding: 6px 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            font: inherit;
+            font-size: 14.5px;
+            color: var(--ink);
             background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 11px 14px;
+            cursor: pointer;
+            text-align: left;
         }
 
-        .class-chips .chip.active {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--bg);
+        .cls-btn:active { transform: scale(.995); }
+
+        .cls-btn .arrow {
+            color: var(--muted);
+            transition: transform var(--dur) var(--ease-out);
+        }
+
+        .cls-btn[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+
+        .sheet {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        @media (min-width: 640px) {
+            .sheet { align-items: center; }
+        }
+
+        .sheet[hidden] { display: none; }
+
+        .sheet-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 12, 16, .38);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity var(--dur) ease;
+        }
+
+        .sheet.show .sheet-mask { opacity: 1; }
+
+        .sheet-panel {
+            position: relative;
+            width: min(520px, calc(100% - 24px));
+            max-height: min(70vh, 520px);
+            display: flex;
+            flex-direction: column;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            transform: translateY(14px);
+            opacity: 0;
+            transition: transform var(--dur) var(--ease-out), opacity var(--dur) ease;
+        }
+
+        @media (min-width: 640px) {
+            .sheet-panel { border-radius: var(--radius-xl); padding-bottom: 8px; }
+        }
+
+        .sheet.show .sheet-panel { transform: none; opacity: 1; }
+
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .sheet-head b { color: var(--ink); font-size: 14px; font-weight: 600; }
+
+        .sheet-list {
+            list-style: none;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 8px 8px;
+        }
+
+        .sheet-list button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            font: inherit;
+            font-size: 14.5px;
+            color: var(--ink);
+            background: none;
+            border: 0;
+            border-radius: var(--radius-sm);
+            padding: 12px 10px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .sheet-list button:hover { background: var(--bg-soft); }
+
+        .sheet-list button.current {
+            background: var(--accent-soft);
+            color: var(--accent);
             font-weight: 600;
         }
 
-        .class-chips .chip:not(.active):hover {
-            border-color: var(--muted);
-            color: var(--ink);
+        .sheet-list .empty-flag {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 400;
         }
 
         .table-scroll {
@@ -141,7 +231,13 @@
 
         <div class="picker">
             <div class="chips" id="gradeChips"></div>
-            <div class="class-chips" id="classChips" role="tablist" aria-label="选择班级"></div>
+            <button class="cls-btn" id="clsBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span id="clsLabel">选择班级</span>
+                <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
         </div>
 
         <section>
@@ -160,6 +256,17 @@
                 </p>
             </div>
         </section>
+
+        <div class="sheet" id="clsSheet" hidden>
+            <div class="sheet-mask" data-close></div>
+            <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="clsSheetTitle">
+                <div class="sheet-head">
+                    <b id="clsSheetTitle">选择班级</b>
+                    <span id="clsCount"></span>
+                </div>
+                <ul class="sheet-list" id="clsList" role="listbox"></ul>
+            </div>
+        </div>
 
         <footer>
             <a class="foot-link" href="index.html">首页</a>
@@ -180,7 +287,11 @@
     <script>
         (async function () {
             const gradeChips = document.getElementById('gradeChips');
-            const classChips = document.getElementById('classChips');
+            const clsBtn = document.getElementById('clsBtn');
+            const clsLabel = document.getElementById('clsLabel');
+            const clsSheet = document.getElementById('clsSheet');
+            const clsList = document.getElementById('clsList');
+            const clsCount = document.getElementById('clsCount');
             const gridEl = document.getElementById('grid');
             const gridWrap = document.getElementById('gridWrap');
             const emptyEl = document.getElementById('empty');
@@ -225,23 +336,65 @@
                 });
             }
 
+            function currentClass() {
+                return CLASSES.find((c) => c.id === classId) || null;
+            }
+
             function renderClasses() {
                 const list = classesOf(grade);
                 if (!classId && list[0]) classId = list[0].id;
 
-                classChips.innerHTML = list.map((c) => `
-                    <button class="chip${c.id === classId ? ' active' : ''}" type="button"
-                        data-class="${c.id}" role="tab">${c.name}</button>
-                `).join('');
+                const cur = currentClass();
+                clsLabel.textContent = cur ? cur.name : '选择班级';
+                clsCount.textContent = `${list.length} 个班`;
 
-                classChips.querySelectorAll('.chip').forEach((c) => {
-                    c.addEventListener('click', () => {
-                        classId = c.dataset.class;
+                clsList.innerHTML = list.map((c) => {
+                    const empty = !c.rows || !c.rows.length;
+                    return `<li><button type="button" role="option" data-class="${c.id}"
+                        aria-selected="${c.id === classId}"
+                        class="${c.id === classId ? 'current' : ''}">
+                        <span>${c.name}</span>
+                        ${empty ? '<span class="empty-flag">未录入</span>' :
+                        (c.id === classId ? '<span aria-hidden="true">✓</span>' : '')}
+                    </button></li>`;
+                }).join('');
+
+                clsList.querySelectorAll('button').forEach((b) => {
+                    b.addEventListener('click', () => {
+                        classId = b.dataset.class;
                         renderClasses();
                         renderGrid();
+                        closeSheet();
+                        clsList.querySelector('.current')?.scrollIntoView({ block: 'center' });
                     });
                 });
             }
+
+            function openSheet() {
+                clsSheet.hidden = false;
+                requestAnimationFrame(() => clsSheet.classList.add('show'));
+                clsBtn.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    const cur = clsList.querySelector('.current');
+                    if (cur) cur.scrollIntoView({ block: 'center' });
+                }, 60);
+            }
+
+            function closeSheet() {
+                clsSheet.classList.remove('show');
+                clsBtn.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+                setTimeout(() => { clsSheet.hidden = true; }, 260);
+            }
+
+            clsBtn.addEventListener('click', openSheet);
+            clsSheet.addEventListener('click', (e) => {
+                if (e.target.hasAttribute('data-close')) closeSheet();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !clsSheet.hidden) closeSheet();
+            });
 
             function cell(value) {
                 if (!value) return '<span style="color:var(--muted)">—</span>';

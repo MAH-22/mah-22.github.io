@@ -32,7 +32,8 @@ body::before {
     z-index: 0;
 }
 
-body > * { position: relative; z-index: 1; }
+/* 不设 z-index，避免 .wrap 形成独立层叠上下文，把弹窗压在导航下面 */
+body > * { position: relative; }
 
 .wrap { max-width: var(--max-w); margin: 0 auto; }
 
