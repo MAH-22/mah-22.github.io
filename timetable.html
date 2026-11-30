@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>课表 · ZDYZ Unofficial</title>
+    <meta name="description" content="曾都一中非官方课表查询。">
+    <meta name="theme-color" content="#f7f7f4">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="base.css">
+    <style>
+        .grade-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* 今日 */
+        .today-card { padding: 6px 0 0; }
+
+        .today-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .today-item:last-child { border-bottom: 0; }
+
+        .today-item.now { background: var(--accent-soft); }
+
+        .period-no {
+            flex: 0 0 auto;
+            width: 44px;
+            font-size: 11.5px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .subject {
+            font-size: 14.5px;
+            font-weight: 500;
+            flex: 1 1 auto;
+        }
+
+        .subject small {
+            display: block;
+            font-weight: 400;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .time {
+            flex: 0 0 auto;
+            font-size: 11.5px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 全表 */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -16px;
+            padding: 0 16px 4px;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            min-width: 520px;
+            font-size: 12.5px;
+        }
+
+        th, td {
+            padding: 9px 6px;
+            text-align: center;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        th {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: .04em;
+            position: sticky;
+            top: 0;
+            background: var(--card);
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+            padding-left: 2px;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+
+        td:first-child { font-variant-numeric: tabular-nums; }
+
+        tbody tr:last-child td { border-bottom: 0; }
+
+        th.is-today, td.is-today {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        td.is-today { font-weight: 500; }
+
+        tr.night td { color: var(--muted); }
+
+        .legend {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>课表</h1>
+            <p id="sub">看看今天上什么</p>
+        </div>
+
+        <div class="grade-bar">
+            <div class="chips" id="gradeChips"></div>
+            <span class="hint" id="weekHint"></span>
+        </div>
+
+        <section>
+            <div class="sec-head">
+                <h2>今天</h2>
+                <span class="hint" id="todayHint"></span>
+            </div>
+            <div class="card today-card" id="todayBox"></div>
+        </section>
+
+        <section>
+            <div class="sec-head">
+                <h2>全周</h2>
+                <span class="hint">左右滑动查看</span>
+            </div>
+            <div class="card">
+                <div id="gridEmpty" class="empty" hidden></div>
+                <div class="table-scroll" id="gridWrap">
+                    <table id="grid"></table>
+                </div>
+                <p class="legend">课表由同学整理，以班级实际安排为准；有出入欢迎投稿更正。</p>
+            </div>
+        </section>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <script>
+        /* ======== 数据：照着改就行 ======== */
+        const DAYS = ['周一', '周二', '周三', '周四', '周五'];
+
+        const PERIODS = [
+            { no: '1', time: '08:00' },
+            { no: '2', time: '08:50' },
+            { no: '3', time: '09:50' },
+            { no: '4', time: '10:40' },
+            { no: '5', time: '14:00' },
+            { no: '6', time: '14:50' },
+            { no: '7', time: '15:50' },
+            { no: '8', time: '16:40' },
+            { no: '晚1', time: '18:50', night: true },
+            { no: '晚2', time: '19:40', night: true },
+            { no: '晚3', time: '20:30', night: true }
+        ];
+
+        const SCHEDULE = {
+            g3: {
+                name: '高三',
+                rows: [
+                    ['语文', '数学', '英语', '物理', '化学'],
+                    ['数学', '语文', '物理', '英语', '生物'],
+                    ['英语', '物理', '数学', '化学', '语文'],
+                    ['物理', '英语', '语文', '数学', '物理'],
+                    ['化学', '生物', '英语', '语文', '数学'],
+                    ['生物', '化学', '体育', '生物', '英语'],
+                    ['自习', '自习', '自习', '自习', '自习'],
+                    ['班会', '自习', '自习', '自习', '自习'],
+                    ['语文', '数学', '英语', '物理', '化学'],
+                    ['数学', '英语', '物理', '化学', '生物'],
+                    ['自习', '自习', '自习', '自习', '自习']
+                ]
+            },
+            g2: {
+                name: '高二',
+                rows: [
+                    ['数学', '语文', '英语', '化学', '物理'],
+                    ['语文', '英语', '数学', '物理', '化学'],
+                    ['英语', '数学', '语文', '生物', '政治'],
+                    ['物理', '化学', '生物', '语文', '数学'],
+                    ['化学', '物理', '体育', '英语', '语文'],
+                    ['生物', '政治', '自习', '数学', '英语'],
+                    ['自习', '自习', '自习', '自习', '自习'],
+                    ['班会', '自习', '自习', '自习', '自习'],
+                    ['数学', '语文', '英语', '物理', '化学'],
+                    ['英语', '数学', '物理', '化学', '生物'],
+                    ['自习', '自习', '自习', '自习', '自习']
+                ]
+            },
+            g1: {
+                name: '高一',
+                rows: []
+            }
+        };
+
+        /* ======== 逻辑 ======== */
+        const now = new Date();
+        const dayIdx = now.getDay();            // 0 周日
+        const todayIdx = dayIdx >= 1 && dayIdx <= 5 ? dayIdx - 1 : -1;
+
+        const chipsEl = document.getElementById('gradeChips');
+        const gridEl = document.getElementById('grid');
+        const todayBox = document.getElementById('todayBox');
+        const todayHint = document.getElementById('todayHint');
+        const weekHint = document.getElementById('weekHint');
+
+        weekHint.textContent = `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[dayIdx]}`;
+        todayHint.textContent = todayIdx >= 0 ? DAYS[todayIdx] : '今天休息';
+
+        let current = 'g3';
+
+        function renderChips() {
+            chipsEl.innerHTML = ['g3', 'g2', 'g1'].map((k) => `
+                <button class="chip${k === current ? ' active' : ''}" type="button" data-grade="${k}">
+                    ${SCHEDULE[k].name}
+                </button>`).join('');
+            chipsEl.querySelectorAll('.chip').forEach((c) => {
+                c.addEventListener('click', () => {
+                    current = c.dataset.grade;
+                    renderChips();
+                    renderAll();
+                });
+            });
+        }
+
+        function isEmpty(data) {
+            return !data.rows || !data.rows.length;
+        }
+
+        function renderToday() {
+            const data = SCHEDULE[current];
+            if (isEmpty(data)) {
+                todayBox.innerHTML = `<div class="empty">${data.name}的课表还没整理出来<br>有准确版本欢迎投稿</div>`;
+                return;
+            }
+            if (todayIdx < 0) {
+                todayBox.innerHTML = '<div class="empty">今天不上课，好好休息</div>';
+                return;
+            }
+
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+            const html = PERIODS.map((p, i) => {
+                const subj = (data.rows[i] || [])[todayIdx] || '—';
+                const [h, m] = p.time.split(':').map(Number);
+                const start = h * 60 + m;
+                const end = start + (p.night ? 40 : 45);   // 晚自习 40 分钟
+                const isNow = nowMin >= start && nowMin < end;
+                return `
+                    <div class="today-item${isNow ? ' now' : ''}">
+                        <span class="period-no">${p.no}</span>
+                        <span class="subject">${subj}${p.night ? '<small>晚自习</small>' : ''}</span>
+                        <span class="time">${p.time}</span>
+                    </div>`;
+            }).join('');
+
+            todayBox.innerHTML = html;
+        }
+
+        function renderGrid() {
+            const data = SCHEDULE[current];
+            const emptyEl = document.getElementById('gridEmpty');
+            const wrapEl = document.getElementById('gridWrap');
+
+            if (isEmpty(data)) {
+                gridEl.innerHTML = '';
+                emptyEl.hidden = false;
+                emptyEl.textContent = `${data.name}的课表还没整理出来`;
+                wrapEl.hidden = true;
+                return;
+            }
+            emptyEl.hidden = true;
+            wrapEl.hidden = false;
+
+            const head = `<thead><tr><th>节次</th>${DAYS.map((d, i) =>
+                `<th class="${i === todayIdx ? 'is-today' : ''}">${d}</th>`).join('')}</tr></thead>`;
+
+            const body = PERIODS.map((p, r) => {
+                const cells = DAYS.map((_, c) => {
+                    const v = (data.rows[r] || [])[c] || '—';
+                    return `<td class="${c === todayIdx ? 'is-today' : ''}">${v}</td>`;
+                }).join('');
+                return `<tr class="${p.night ? 'night' : ''}"><td>${p.no}<br><span style="font-size:10px">${p.time}</span></td>${cells}</tr>`;
+            }).join('');
+
+            gridEl.innerHTML = head + `<tbody>${body}</tbody>`;
+        }
+
+        function renderAll() {
+            renderToday();
+            renderGrid();
+        }
+
+        renderChips();
+        renderAll();
+    </script>
+</body>
+
+</html>

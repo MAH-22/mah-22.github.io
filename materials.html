@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>资料 · ZDYZ Unofficial</title>
+    <meta name="description" content="曾都一中非官方资料整理：真题、讲义、笔记。">
+    <meta name="theme-color" content="#f7f7f4">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="base.css">
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+            margin-top: 14px;
+            scrollbar-width: none;
+        }
+
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-bar .chip { flex: 0 0 auto; }
+
+        .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
+
+        .item .right .arrow { color: var(--muted); font-size: 15px; }
+
+        .item:hover { border-color: var(--muted); }
+
+        .note {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .note a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>资料</h1>
+            <p>真题、讲义、笔记，都是同学之间传的。找到能用的就拿走，有更好的欢迎投递。</p>
+        </div>
+
+        <div class="filter-bar" id="filters"></div>
+
+        <div class="count" id="count"></div>
+        <ul class="list" id="list"></ul>
+        <div id="empty" class="empty" hidden>这个科目还没有资料，等你来补</div>
+
+        <div class="note">
+            所有资源版权归原作者。如果这里的内容侵犯了你的权益，发邮件到
+            <a href="mailto:suyulin1596@gmail.com">suyulin1596@gmail.com</a>，核实后会立刻下架。
+        </div>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <script>
+        /* ======== 数据：换成真实链接就行 ======== */
+        const MATERIALS = [
+            {
+                title: '2025 届高三数学一轮复习讲义（完整版）',
+                subject: '数学', grade: '高三', type: '讲义',
+                size: 'PDF · 12MB', date: '11-26',
+                url: '#'
+            },
+            {
+                title: '近五年高考英语真题分类汇编',
+                subject: '英语', grade: '高三', type: '真题',
+                size: 'PDF · 8.4MB', date: '11-25',
+                url: '#'
+            },
+            {
+                title: '高中物理必修一公式速查表',
+                subject: '物理', grade: '高一', type: '笔记',
+                size: '图片 · 6 张', date: '11-24',
+                url: '#'
+            },
+            {
+                title: '化学方程式配平专项练习（含答案）',
+                subject: '化学', grade: '高二', type: '练习',
+                size: 'PDF · 3.1MB', date: '11-23',
+                url: '#'
+            },
+            {
+                title: '语文文言文实词 120 例整理',
+                subject: '语文', grade: '通用', type: '笔记',
+                size: 'PDF · 2.6MB', date: '11-22',
+                url: '#'
+            },
+            {
+                title: '生物必修二遗传题解题模板',
+                subject: '生物', grade: '高一', type: '笔记',
+                size: 'PDF · 1.8MB', date: '11-21',
+                url: '#'
+            }
+        ];
+
+        const SUBJECTS = ['全部', ...new Set(MATERIALS.map((m) => m.subject))];
+        let current = '全部';
+
+        const filtersEl = document.getElementById('filters');
+        const listEl = document.getElementById('list');
+        const countEl = document.getElementById('count');
+        const emptyEl = document.getElementById('empty');
+
+        function renderFilters() {
+            filtersEl.innerHTML = SUBJECTS.map((s) => `
+                <button class="chip${s === current ? ' active' : ''}" type="button" data-subject="${s}">${s}</button>
+            `).join('');
+            filtersEl.querySelectorAll('.chip').forEach((c) => {
+                c.addEventListener('click', () => {
+                    current = c.dataset.subject;
+                    renderFilters();
+                    renderList();
+                });
+            });
+        }
+
+        function renderList() {
+            const items = MATERIALS.filter((m) => current === '全部' || m.subject === current);
+
+            countEl.textContent = items.length
+                ? `${current === '全部' ? '全部资料' : current} · ${items.length} 份`
+                : '';
+
+            emptyEl.hidden = items.length > 0;
+
+            listEl.innerHTML = items.map((m) => `
+                <li>
+                    <a class="item" href="${m.url}" target="_blank" rel="noopener">
+                        <span class="body">
+                            <span class="title">${m.title}</span>
+                            <span class="meta">
+                                <span class="tag">${m.subject}</span>
+                                <span class="tag mute">${m.grade}</span>
+                                <span>${m.type}</span>
+                                <span>${m.size}</span>
+                                <span>${m.date}</span>
+                            </span>
+                        </span>
+                        <span class="right arrow">↗</span>
+                    </a>
+                </li>`).join('');
+        }
+
+        renderFilters();
+        renderList();
+    </script>
+</body>
+
+</html>
