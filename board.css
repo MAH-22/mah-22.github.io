@@ -63,7 +63,7 @@
     .item .contact { font-size: var(--fs-meta); }
 
     /* 底部导航：抬高、放大 */
-    body { padding-bottom: 170px; }
+    body { padding-bottom: 220px; }
 
     /* 底部导航：浮动胶囊 */
     .tabbar {
@@ -107,7 +107,12 @@
         color: var(--bg);
     }
 
-    footer { font-size: 17px; margin-top: 48px; padding-top: 28px; }
+    footer {
+        font-size: 17px;
+        margin-top: 48px;
+        padding-top: 28px;
+        padding-bottom: 24px;
+    }
     .foot-link { font-size: 18px; }
 
     /* 页面切换：大屏上关掉模糊，只淡入 */
@@ -244,7 +249,14 @@
     body[data-page="lost"] .submit-card p { font-size: 20px; }
 
     /* ---------- 搜索 ---------- */
-    body[data-page="search"] .search-box { margin-top: 24px; padding: 20px 24px; }
+    body[data-page="search"] .search-box {
+        margin-top: clamp(80px, 16vh, 220px);
+        padding: 22px 26px;
+        border-radius: 20px;
+    }
+
+    body[data-page="search"] .hints { margin-top: 18px; }
+    body[data-page="search"] #results { margin-top: 26px; }
     body[data-page="search"] .search-box input { font-size: 24px; }
     body[data-page="search"] .search-box svg { width: 26px; height: 26px; }
     body[data-page="search"] .hints button { font-size: 19px; padding: 12px 22px; min-height: 56px; }
@@ -339,10 +351,21 @@
     .mg-hint { font-size: 18px; margin-top: 14px; }
 
     /* ---------- 404 ---------- */
-    body[data-page="404"] .lost-page { min-height: 70vh; gap: 10px; }
+    body[data-page="404"] .lost-page { min-height: 52vh; gap: 10px; }
     body[data-page="404"] .code { font-size: 220px; }
     body[data-page="404"] .lost-page h1 { font-size: 56px; margin-top: 16px; }
     body[data-page="404"] .lost-page p { font-size: 24px; line-height: 1.9; margin-top: 10px; }
     body[data-page="404"] .actions { gap: 16px; margin-top: 36px; }
     body[data-page="404"] .btn { font-size: 22px; padding: 20px 42px; }
+}
+
+@media (min-width: 1600px) {
+    body[data-page="materials"] #list,
+    body[data-page="lost"] #list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    body[data-page="search"] #results {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
