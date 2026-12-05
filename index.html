@@ -1,19 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>ZDYZ Unofficial</title>
-    <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
-    <meta name="theme-color" content="#f7f7f4">
-    <link rel="stylesheet" href="theme.css">
-    <link rel="stylesheet" href="base.css">
-    <link rel="stylesheet" href="mail-guide.css">
-    <link rel="stylesheet" href="board.css">
-    <link rel="icon"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>ZDYZ Unofficial</title>
+<meta content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。" name="description"/>
+<meta content="#f7f7f4" name="theme-color"/>
+<link href="theme.css" rel="stylesheet"/>
+<link href="base.css" rel="stylesheet"/>
+<link href="mail-guide.css" rel="stylesheet"/>
+<link href="board.css" rel="stylesheet"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E" rel="icon"/>
+<style>
         :root { --shadow: var(--shadow-1); }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -589,131 +587,114 @@
             .countdown .wx-tip { display: none; }
         }
 </style>
-    <script src="page-nav.js"></script>
-</head>
-
+<script src="page-nav.js"></script>
+<meta content="bdNioslSoAn6NJJo7l3TGkG4eqJRIUrcVi1VZ9fV5u4" name="google-site-verification"/><meta content="BFA2582939AB98C81574941CA827FD33" name="msvalidate.01"/></head>
 <body data-page="index">
-    <div class="wrap">
-        <header>
-            <div class="brand">
-                <div class="mark">Z</div>
-                <div>
-                    <b>ZDYZ</b><span>Unofficial</span>
-                </div>
-            </div>
-            <div class="date" id="today">——</div>
-        </header>
-
-        <a class="searchbar" href="search.html">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16.2 16.2 4.3 4.3" />
-            </svg>
+<div class="wrap">
+<header>
+<div class="brand">
+<div class="mark">Z</div>
+<div>
+<b>ZDYZ</b><span>Unofficial</span>
+</div>
+</div>
+<div class="date" id="today">——</div>
+</header>
+<a class="searchbar" href="search.html">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
+<circle cx="11" cy="11" r="6.5"></circle>
+<path d="m16.2 16.2 4.3 4.3"></path>
+</svg>
             搜索通知、资料、失物…
         </a>
-
-        <div class="countdown">
-            <div class="cd-head">
-                <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
-                <div class="chips" id="gradeChips" role="tablist" aria-label="年级"></div>
-            </div>
-
-            <div id="paneG3">
-                <div id="cdLive" hidden>
-                    <div class="cd-nums">
-                        <span class="big" id="cdDay">--</span><span class="unit">天</span>
-                        <span class="big" id="cdHour">--</span><span class="unit">小时</span>
-                    </div>
-                    <div class="cd-sub" id="cdSub">——</div>
-                    <div class="cd-facts" id="cdFacts"></div>
-                </div>
-
-                <div id="cdPending" hidden>
-                    <p class="cd-pending">未得到放假通知</p>
-                    <p class="cd-sub">有确切消息会第一时间更新</p>
-                </div>
-
-                <div id="rumorBox" hidden>
-                <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
-                    aria-controls="rumorList">
-                    <span>小道消息 · <b id="rumorCount">0</b> 条</span>
-                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
-                    <ul class="rumor-list" id="rumorList"></ul>
-                </div>
-            </div>
-
-            <div id="paneG1" hidden>
-                <div class="cd-nums" id="g1Nums" hidden>
-                    <span class="big" id="g1Day">--</span><span class="unit">天</span>
-                </div>
-                <p class="cd-sub" id="g1Sub" hidden></p>
-                <p class="cd-pending" id="g1Pending">暂无消息</p>
-                <p class="cd-sub" id="g1Hint">高一的放假安排还没拿到，有了会补上</p>
-            </div>
-
-            <div id="paneG2" hidden>
-                <div class="cd-nums" id="g2Nums" hidden>
-                    <span class="big" id="g2Day">--</span><span class="unit">天</span>
-                </div>
-                <p class="cd-sub" id="g2Sub" hidden></p>
-                <p class="cd-pending" id="g2Pending">暂无消息</p>
-                <p class="cd-sub" id="g2Hint">高二的放假安排还没拿到，有了会补上</p>
-            </div>
-
-            <div id="cdWeather" hidden>
-                <div class="wx-head">
-                    <span class="wx-title">未来 3 天 · 体感温度</span>
-                    <span class="wx-compare" id="wxCompare"></span>
-                </div>
-                <p class="wx-line" id="wxLine"></p>
-                <div class="wx-days" id="wxDays"></div>
-                <div class="wx-tip" id="wxTip"></div>
-            </div>
-        </div>
-
-        <section>
-            <div class="sec-head">
-                <h2>今天</h2>
-            </div>
-            <ul id="todayList" class="stagger"><li class="sk"></li><li class="sk"></li></ul>
-        </section>
-
-        <section>
-            <div class="sec-head">
-                <h2>最新通知</h2>
-                <a href="notices.html">全部 →</a>
-            </div>
-            <ul id="newsList" class="stagger"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
-        </section>
-
-        <section>
-            <div class="sec-head">
-                <h2>去看看</h2>
-            </div>
-            <div class="grid">
-                <a class="tile" href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
-                <a class="tile" href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-                <a class="tile" href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
-                <button class="tile" id="submitTile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>投稿</button>
-            </div>
-        </section>
-
-        <footer>
-            <a class="foot-link" href="about.html">关于</a>
-            <span class="foot-dot">·</span>
-            <a class="foot-link" href="mailto:suyulin1596@gmail.com" id="mailFoot">投稿</a>
-            <br>
-            本站由学生自发维护，与学校官方无关<br>
+<div class="countdown">
+<div class="cd-head">
+<div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
+<div aria-label="年级" class="chips" id="gradeChips" role="tablist"></div>
+</div>
+<div id="paneG3">
+<div hidden="" id="cdLive">
+<div class="cd-nums">
+<span class="big" id="cdDay">--</span><span class="unit">天</span>
+<span class="big" id="cdHour">--</span><span class="unit">小时</span>
+</div>
+<div class="cd-sub" id="cdSub">——</div>
+<div class="cd-facts" id="cdFacts"></div>
+</div>
+<div hidden="" id="cdPending">
+<p class="cd-pending">未得到放假通知</p>
+<p class="cd-sub">有确切消息会第一时间更新</p>
+</div>
+<div hidden="" id="rumorBox">
+<button aria-controls="rumorList" aria-expanded="false" class="rumor-btn" id="rumorBtn" type="button">
+<span>小道消息 · <b id="rumorCount">0</b> 条</span>
+<svg aria-hidden="true" class="chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="m6 9 6 6 6-6"></path>
+</svg>
+</button>
+<ul class="rumor-list" id="rumorList"></ul>
+</div>
+</div>
+<div hidden="" id="paneG1">
+<div class="cd-nums" hidden="" id="g1Nums">
+<span class="big" id="g1Day">--</span><span class="unit">天</span>
+</div>
+<p class="cd-sub" hidden="" id="g1Sub"></p>
+<p class="cd-pending" id="g1Pending">暂无消息</p>
+<p class="cd-sub" id="g1Hint">高一的放假安排还没拿到，有了会补上</p>
+</div>
+<div hidden="" id="paneG2">
+<div class="cd-nums" hidden="" id="g2Nums">
+<span class="big" id="g2Day">--</span><span class="unit">天</span>
+</div>
+<p class="cd-sub" hidden="" id="g2Sub"></p>
+<p class="cd-pending" id="g2Pending">暂无消息</p>
+<p class="cd-sub" id="g2Hint">高二的放假安排还没拿到，有了会补上</p>
+</div>
+<div hidden="" id="cdWeather">
+<div class="wx-head">
+<span class="wx-title">未来 3 天 · 体感温度</span>
+<span class="wx-compare" id="wxCompare"></span>
+</div>
+<p class="wx-line" id="wxLine"></p>
+<div class="wx-days" id="wxDays"></div>
+<div class="wx-tip" id="wxTip"></div>
+</div>
+</div>
+<section>
+<div class="sec-head">
+<h2>今天</h2>
+</div>
+<ul class="stagger" id="todayList"><li class="sk"></li><li class="sk"></li></ul>
+</section>
+<section>
+<div class="sec-head">
+<h2>最新通知</h2>
+<a href="notices.html">全部 →</a>
+</div>
+<ul class="stagger" id="newsList"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
+</section>
+<section>
+<div class="sec-head">
+<h2>去看看</h2>
+</div>
+<div class="grid">
+<a class="tile" href="timetable.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="15" rx="3" width="17" x="3.5" y="5.5"></rect><path d="M8 3v4M16 3v4M3.5 10.5h17"></path></svg>课表</a>
+<a class="tile" href="materials.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"></path><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"></path></svg>资料</a>
+<a class="tile" href="lost.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"></path><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"></path></svg>失物</a>
+<button class="tile" id="submitTile" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><rect height="13" rx="2.5" width="18" x="3" y="5.5"></rect><path d="m4 7.5 8 5.5 8-5.5"></path></svg>投稿</button>
+</div>
+</section>
+<footer>
+<a class="foot-link" href="about.html">关于</a>
+<span class="foot-dot">·</span>
+<a class="foot-link" href="mailto:suyulin1596@gmail.com" id="mailFoot">投稿</a>
+<br/>
+            本站由学生自发维护，与学校官方无关<br/>
             Maintained by students · Not affiliated with the school
         </footer>
-    </div>
-
-    <script>
+</div>
+<script>
         (async function () {
             const $ = (id) => document.getElementById(id);
             const pad = (n) => String(n).padStart(2, '0');
@@ -1146,16 +1127,13 @@
             });
         })();
     </script>
-    <nav class="tabbar">
-        <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
-        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
-        <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
-    
-        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
-    </nav>
-
-    <script src="mail-guide.js"></script>
+<nav class="tabbar">
+<a class="active" href="index.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"></path></svg>首页</a>
+<a href="timetable.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="15" rx="3" width="17" x="3.5" y="5.5"></rect><path d="M8 3v4M16 3v4M3.5 10.5h17"></path></svg>课表</a>
+<a href="materials.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"></path><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"></path></svg>资料</a>
+<a href="lost.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"></path><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"></path></svg>失物</a>
+<a href="search.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16.2 16.2 4.3 4.3"></path></svg>搜索</a>
+</nav>
+<script src="mail-guide.js"></script>
 </body>
-
 </html>
